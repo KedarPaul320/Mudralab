@@ -1,0 +1,155 @@
+{% extends "academy/base.html" %}
+
+{% block title %}TensorFlow Model Lab — MudraLab ISL Academy{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="kicker">Deep Learning Transparency · TensorFlow {{ metrics.tensorflow_version }}</div>
+    <h1 class="page-title">TensorFlow ISL Gesture Recognition Model Lab</h1>
+    <p class="lead">Inspect the trained Keras Convolutional Neural Network architecture, held-out test metrics, confusion matrix, and run live CPU inference diagnostics.</p>
+  </div>
+  <form method="post" action="{% url 'model_lab' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="run_eval_batch" />
+    <button type="submit" class="btn btn-primary">Run Live Evaluation Batch</button>
+  </form>
+</div>
+
+<section class="kpi-strip" style="margin-top: 0; margin-bottom: 28px;" aria-label="Model benchmark summary">
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">{{ metrics.test_accuracy }}%</div>
+    <div class="kpi-label">Held-Out Test Accuracy</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">{{ metrics.macro_f1 }}%</div>
+    <div class="kpi-label">Macro F1 Score (18 Classes)</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">{{ total_params_fmt }}</div>
+    <div class="kpi-label">Trainable Parameters</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">{{ dataset_total_fmt }}</div>
+    <div class="kpi-label">Samples ({{ metrics.dataset_split.train }}/{{ metrics.dataset_split.val }}/{{ metrics.dataset_split.test }})</div>
+  </div>
+</section>
+
+{% if eval_batch %}
+<section class="surface-card" style="margin-bottom: 28px;" data-testid="live-eval-results">
+  <div class="section-header" style="margin-bottom: 14px;">
+    <div>
+      <h2 style="font-size: 1.25rem;">Live TensorFlow Evaluation Batch Results</h2>
+      <div class="meta-line" style="margin-top: 4px;">
+        <span class="status-text-ok tabular">{{ eval_batch.correct }}/{{ eval_batch.total }} Matched ({{ eval_batch.accuracy }}%)</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="tabular">Average CPU latency: {{ eval_batch.avg_latency }} ms / frame</span>
+      </div>
+    </div>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Ground Truth Sign</th>
+          <th>TensorFlow Prediction</th>
+          <th>Confidence</th>
+          <th>Inference Latency</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in eval_batch.rows %}
+        <tr>
+          <td><strong>{{ row.expected_label }}</strong></td>
+          <td>{{ row.predicted_label }}</td>
+          <td class="tabular">{{ row.confidence|floatformat:1 }}%</td>
+          <td class="tabular">{{ row.latency_ms|floatformat:1 }} ms</td>
+          <td>
+            {% if row.matched %}
+              <span class="status-text-ok">Exact Match</span>
+            {% else %}
+              <span class="status-text-err">Mismatch</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="figures-grid" aria-label="Matplotlib training visualizations">
+  <figure class="figure-card" style="margin: 0;">
+    <h2 style="font-size: 1.15rem; margin-bottom: 12px;">Training &amp; Validation Learning Curves</h2>
+    <img src="{{ curves_url }}" alt="TensorFlow CNN accuracy and cross-entropy loss curves across epochs" referrerpolicy="no-referrer" />
+    <figcaption class="meta-line" style="margin-top: 10px;">
+      <span>Trained for {{ metrics.epochs_completed }} epochs in {{ metrics.train_seconds }}s</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Test Loss: <span class="tabular">{{ metrics.test_loss }}</span></span>
+    </figcaption>
+  </figure>
+
+  <figure class="figure-card" style="margin: 0;">
+    <h2 style="font-size: 1.15rem; margin-bottom: 12px;">Test Confusion Matrix (18 ISL Signs)</h2>
+    <img src="{{ confusion_url }}" alt="Confusion matrix showing classification performance across 18 Indian Sign Language classes" referrerpolicy="no-referrer" />
+  </figure>
+</section>
+
+<section class="section-block" aria-labelledby="arch-heading">
+  <h2 id="arch-heading" class="section-title" style="margin-bottom: 16px;">Keras CNN Layer Architecture ({{ metrics.model_name }})</h2>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Layer Name</th>
+          <th>Layer Type</th>
+          <th>Output Tensor Shape</th>
+          <th>Parameters</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for layer in metrics.layers %}
+        <tr>
+          <td class="tabular">{{ layer.name }}</td>
+          <td>{{ layer.type }}</td>
+          <td class="tabular">{{ layer.output_shape }}</td>
+          <td class="tabular">{{ layer.params }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-block" aria-labelledby="perclass-heading">
+  <h2 id="perclass-heading" class="section-title" style="margin-bottom: 16px;">Per-Sign Held-Out Test Performance</h2>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ISL Sign</th>
+          <th>Category</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1 Score</th>
+          <th>Test Support</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cls in metrics.per_class %}
+        <tr>
+          <td><a href="{% url 'lesson_detail' cls.slug %}" style="color: var(--accent); font-weight: 600;">{{ cls.label }}</a></td>
+          <td>{{ cls.category|title }}</td>
+          <td class="tabular">{{ cls.precision }}%</td>
+          <td class="tabular">{{ cls.recall }}%</td>
+          <td class="tabular"><strong>{{ cls.f1 }}%</strong></td>
+          <td class="tabular">{{ cls.support }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

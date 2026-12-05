@@ -1,0 +1,107 @@
+{% extends "academy/base.html" %}
+
+{% block title %}ISL Video Lessons — MudraLab Academy{% endblock %}
+
+{% block content %}
+<section aria-labelledby="lessons-heading">
+  <div class="section-header">
+    <div>
+      <div class="kicker">Interactive Video Curriculum</div>
+      <h1 id="lessons-heading" class="page-title">Indian Sign Language Lesson Library</h1>
+      <p class="lead">Filter by topic or difficulty, watch multi-frame signing demonstrations, and track your mastery progress.</p>
+    </div>
+    <div style="min-width: 240px;">
+      <div class="meta-line" style="justify-content: space-between; margin-bottom: 6px;">
+        <span>Curriculum Progress</span>
+        <span class="tabular"><strong>{{ overview.completed_lessons }}/{{ overview.total_lessons }}</strong> ({{ overview.completion_pct }}%)</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuenow="{{ overview.completion_pct }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" style="width: {{ overview.completion_pct }}%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-banner" style="background: var(--accent-soft); border-color: #bfdbfe; color: var(--ink-primary); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
+    <div>
+      <strong>Real Hand Sign Photo Reference</strong> — Browse clear, real-world photographs for every number (<strong>1–9</strong>) and letter (<strong>A–Z</strong>) in the Sign Explorer.
+    </div>
+    <a href="{% url 'sign_explorer' %}" class="btn btn-primary btn-sm">Open 35-Sign Explorer &rarr;</a>
+  </div>
+
+  <div class="filter-toolbar">
+    <div class="segmented-bar" role="navigation" aria-label="Filter lessons by category">
+      {% for cat in categories %}
+        <a
+          href="{% url 'lesson_list' %}?category={{ cat.key }}{% if difficulty != 'all' %}&difficulty={{ difficulty }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}"
+          class="seg-btn {% if category == cat.key %}is-active{% endif %}"
+        >{{ cat.label }} <span class="tabular" style="opacity: 0.75; margin-left: 3px;">({{ cat.count }})</span></a>
+      {% endfor %}
+    </div>
+
+    <form method="get" action="{% url 'lesson_list' %}" class="search-form">
+      <input type="hidden" name="category" value="{{ category }}" />
+      <label for="difficultyFilter" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Difficulty</label>
+      <select id="difficultyFilter" name="difficulty" class="select-input" aria-label="Filter by difficulty">
+        <option value="all" {% if difficulty == 'all' %}selected{% endif %}>All Levels</option>
+        <option value="Beginner" {% if difficulty == 'Beginner' %}selected{% endif %}>Beginner</option>
+        <option value="Intermediate" {% if difficulty == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+      </select>
+      <label for="lessonSearch" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Search ISL signs</label>
+      <input
+        id="lessonSearch"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search signs or Hindi..."
+        class="text-input"
+      />
+      <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+      {% if category != 'all' or difficulty != 'all' or query %}
+        <a href="{% url 'lesson_list' %}" class="btn btn-secondary btn-sm">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if lessons %}
+  <div class="lessons-grid" data-testid="lessons-grid">
+    {% for item in lessons %}
+    <article class="lesson-card">
+      <a href="{% url 'lesson_detail' item.slug %}" class="lesson-thumb {% if item.is_real_photo_sequence %}is-real-photo-thumb{% endif %}">
+        <img src="{{ item.preview_webp }}" alt="Interactive visual tutorial for {{ item.label }}" loading="lazy" referrerpolicy="no-referrer" />
+      </a>
+      <div class="lesson-body">
+        <div class="meta-line">
+          <span>{{ item.category_label }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>{{ item.handedness }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>{% if item.is_real_photo_sequence %}{{ item.frame_count }} real angles{% else %}Guided motion{% endif %}</span>
+        </div>
+        <div class="lesson-head">
+          <h2 class="lesson-title"><a href="{% url 'lesson_detail' item.slug %}">{{ item.label }}</a></h2>
+          <span class="lesson-devanagari">{{ item.devanagari }}</span>
+        </div>
+        <p class="lesson-summary">{{ item.summary }}</p>
+        <div class="lesson-footer">
+          {% if item.completed %}
+            <span class="status-text-ok">Completed</span>
+          {% elif item.practice_count > 0 %}
+            <span class="tabular" style="color: var(--ink-muted);">Best: {{ item.best_confidence }}%</span>
+          {% else %}
+            <span class="tabular" style="color: var(--ink-muted);">{{ item.duration_sec }}s tutorial</span>
+          {% endif %}
+          <a href="{% url 'lesson_detail' item.slug %}" style="color: var(--accent); font-weight: 600;">Watch &amp; Practice &rarr;</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="surface-card" style="text-align: center; padding: 48px 24px;">
+    <h2 style="font-size: 1.25rem; margin-bottom: 8px;">No ISL signs match your filters</h2>
+    <p class="lead" style="margin: 0 auto 18px;">Try clearing your search term or switching back to All Signs.</p>
+    <a href="{% url 'lesson_list' %}" class="btn btn-primary">Show All {{ overview.total_lessons }} Signs</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

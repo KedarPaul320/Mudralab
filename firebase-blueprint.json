@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public-safe ISL learner profile used for dashboard sync and opt-in community leaderboard (zero PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name shown on dashboard and opted-in leaderboard.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "description": "Optional city or region in India displayed on the leaderboard.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "showOnLeaderboard": {
+          "type": "boolean",
+          "description": "Whether the learner opts into appearing on the public ISL leaderboard."
+        },
+        "xpPoints": {
+          "type": "number",
+          "description": "Total accumulated ISL learning experience points."
+        },
+        "lessonsCompleted": {
+          "type": "number",
+          "description": "Number of ISL lessons mastered (0 to 48)."
+        },
+        "currentStreak": {
+          "type": "number",
+          "description": "Current consecutive daily ISL study streak."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "city",
+        "showOnLeaderboard",
+        "xpPoints",
+        "lessonsCompleted",
+        "currentStreak",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Owner-only private account document isolating email PII and DPDP Act 2023 consent metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent user document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address strictly restricted to the owner.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "dpdpConsentAccepted": {
+          "type": "boolean",
+          "description": "Whether the learner acknowledged DPDP Act 2023 privacy & consent notice."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private account record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private account record was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "dpdpConsentAccepted",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserPublicProfile"
+      },
+      "description": "Public-safe ISL learner profiles keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateAccount"
+      },
+      "description": "Owner-only isolated PII and DPDP consent document at docId == 'account'."
+    }
+  }
+}

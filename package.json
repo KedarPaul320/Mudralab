@@ -1,0 +1,12 @@
+{
+  "name": "mudralab-isl-academy",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Python + Django + TensorFlow Indian Sign Language education platform (container launcher shim)",
+  "scripts": {
+    "dev": "bash scripts/run_django.sh",
+    "start": "bash scripts/run_django.sh",
+    "build": "bash scripts/build_django.sh",
+    "lint": "bash scripts/lint_django.sh"
+  }
+}

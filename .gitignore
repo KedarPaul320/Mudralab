@@ -1,0 +1,126 @@
+# =============================================================================
+# Secrets, Credentials & Environment Configuration (NEVER publish to GitHub)
+# =============================================================================
+.env
+.env.*
+!.env.example
+firebase-applet-config.json
+data/.django_secret_key
+*service-account*.json
+*service_account*.json
+*credentials*.json
+google-services.json
+GoogleService-Info.plist
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# =============================================================================
+# Local Databases & User Runtime State
+# =============================================================================
+db.sqlite3
+db.sqlite3-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.rdb
+
+# =============================================================================
+# AI Studio, Editor, OS & Automation Artifacts
+# =============================================================================
+.aistudio/
+public/assets/aistudio/
+.playwright-cli/
+playwright-report/
+test-results/
+.idea/
+.vscode/
+*.code-workspace
+.cursor/
+.claude/
+.spyproject/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# Python Virtual Environments, Bytecode & Tool Caches
+# =============================================================================
+.venv/
+venv/
+env/
+ENV/
+.Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+
+# =============================================================================
+# Node / Package & Generated Build Outputs
+# =============================================================================
+node_modules/
+staticfiles/
+dist/
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+*.manifest
+*.spec
+docs/_build/
+target/
+
+# =============================================================================
+# Logs & Compiled Translations
+# =============================================================================
+*.log
+pip-log.txt
+pip-delete-this-directory.txt
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.mo
+*.pot
+
+# =============================================================================
+# Large Reproducible Datasets & Raw Training Checkpoints
+# (Keep compact runtime models and curated tutorial photos tracked)
+# =============================================================================
+data/processed/isl_dataset.npz
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+*.keras
+*.h5
+*.ckpt

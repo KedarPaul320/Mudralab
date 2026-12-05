@@ -1,0 +1,15 @@
+{
+  "total_samples": 192,
+  "train_samples": 144,
+  "test_samples": 48,
+  "num_classes": 4,
+  "unique_signers": 4,
+  "split_strategy": "person_holdout",
+  "held_out_signers": [
+    "p4"
+  ],
+  "held_out_accuracy_pct": 100.0,
+  "test_loss": 0.1047,
+  "epochs_trained": 18,
+  "top_confusions": []
+}

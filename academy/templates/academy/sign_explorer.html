@@ -1,0 +1,395 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Indian Sign Language Photo Explorer (1–9 &amp; A–Z) — MudraLab{% endblock %}
+
+{% block content %}
+<section aria-labelledby="explorer-heading">
+  <div class="section-header" style="margin-bottom: 20px;">
+    <div>
+      <div class="kicker">Real Hand Sign Photo Reference</div>
+      <h1 id="explorer-heading" class="page-title">Explore All 35 Real Hand Signs (1–9 &amp; A–Z)</h1>
+      <p class="lead">
+        Browse real hand-sign photographs for Indian Sign Language numbers and the complete alphabet—compare natural angles, mirror photos for your dominant hand, and jump right into practice.
+      </p>
+    </div>
+    <div class="control-group">
+      <a href="{% url 'recognizer' %}" class="btn btn-primary">Practice with Camera</a>
+      <a href="{% url 'lesson_list' %}" class="btn btn-secondary">Video Lessons</a>
+    </div>
+  </div>
+
+  {% if catalog.ready %}
+  <section class="kpi-strip" style="margin-top: 0; margin-bottom: 24px;" aria-label="Sign photo library overview">
+    <div class="kpi-cell">
+      <div class="kpi-value tabular">{{ catalog.total_classes }}</div>
+      <div class="kpi-label">Hand Signs (1–9 &amp; A–Z)</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-value tabular">{{ catalog.total_original_images_fmt }}</div>
+      <div class="kpi-label">Real Reference Photos</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-value tabular">{{ catalog.number_count }} / {{ catalog.alphabet_count }}</div>
+      <div class="kpi-label">Numbers (1–9) &amp; Letters (A–Z)</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-value tabular">{{ catalog.samples_per_class }} per sign</div>
+      <div class="kpi-label">Angle &amp; Lighting Examples</div>
+    </div>
+  </section>
+
+  <!-- Quick 1–9 & A–Z Sign Index Strip -->
+  <div class="surface-card" style="padding: 16px 20px; margin-bottom: 24px;">
+    <div class="meta-line" style="margin-bottom: 10px; justify-content: space-between; flex-wrap: wrap;">
+      <span><strong>Quick Sign Jump</strong> — click any number or letter to inspect real hand photos</span>
+      <span class="tabular" id="selectedJumpIndicator">Viewing: <strong>{{ active_sign.title }}</strong></span>
+    </div>
+    <div class="sign-jump-strip" role="navigation" aria-label="Quick jump to any ISL sign">
+      {% for code in catalog.all_codes %}
+        <a
+          href="{% url 'sign_explorer' %}?sign={{ code }}{% if category != 'all' %}&category={{ category }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}"
+          class="jump-chip {% if active_sign and active_sign.code == code %}is-active{% endif %}"
+          data-sign-trigger="{{ code }}"
+          aria-label="Inspect ISL sign {{ code }}"
+        >{{ code }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Interactive Featured Sign Inspector -->
+  {% if active_sign %}
+  <section class="studio-split" style="margin-bottom: 32px;" aria-label="Interactive real ISL sign photo viewer" id="signInspectorStage">
+    <!-- Left Column: Large Real Photo Viewer + 12-Sample Filmstrip -->
+    <div class="player-stage">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+        <div class="meta-line">
+          <span id="viewerCategory">{{ active_sign.category_label }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span id="viewerHandedness">{{ active_sign.handedness }}</span>
+        </div>
+        <span class="tabular" style="font-size: 0.85rem; color: var(--ink-muted);" id="viewerSampleCounter">
+          Sample 1 / {{ active_sign.sample_count }}
+        </span>
+      </div>
+
+      <div class="kaggle-stage-frame">
+        <img
+          id="viewerMainImg"
+          src="{{ active_sign.cover_url }}"
+          alt="Real Indian Sign Language photograph for {{ active_sign.title }}"
+          referrerpolicy="no-referrer"
+        />
+      </div>
+
+      <div class="player-controls" style="margin-top: 14px;">
+        <div class="control-group">
+          <button type="button" id="prevSampleBtn" class="btn btn-secondary btn-sm">Prev Photo</button>
+          <button type="button" id="nextSampleBtn" class="btn btn-primary btn-sm">Next Photo</button>
+          <button type="button" id="shuffleSampleBtn" class="btn btn-secondary btn-sm">Random Variation</button>
+        </div>
+        <button type="button" id="mirrorPhotoBtn" class="btn btn-secondary btn-sm" aria-pressed="false">Mirror: Off</button>
+      </div>
+
+      <div class="kaggle-thumb-strip" id="viewerThumbStrip" role="group" aria-label="Real dataset sample variations">
+        {% for url in active_sign.sample_urls %}
+        <button
+          type="button"
+          class="kaggle-thumb-btn {% if forloop.first %}is-active{% endif %}"
+          data-sample-index="{{ forloop.counter0 }}"
+          aria-label="View sample {{ forloop.counter }} for {{ active_sign.title }}"
+        >
+          <img src="{{ url }}" alt="{{ active_sign.title }} dataset variation {{ forloop.counter }}" loading="lazy" />
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Column: Sign Details, Guidance, Prev/Next Sign, Lesson & Recognizer Links -->
+    <div class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 18px;">
+      <div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <h2 id="viewerTitle" style="font-family: var(--font-display); font-size: 1.75rem; margin: 0;">{{ active_sign.title }}</h2>
+          <span id="viewerDevanagari" class="lesson-devanagari" style="font-size: 1rem;">{{ active_sign.devanagari }}</span>
+        </div>
+
+        <p id="viewerNote" style="color: var(--ink-secondary); margin: 12px 0 18px; font-size: 0.96rem;">
+          {{ active_sign.note }}
+        </p>
+
+        <div class="note-box">
+          <strong>Photo Examples</strong>
+          <span id="viewerDatasetCount" style="color: var(--ink-secondary);">
+            Showing <span class="tabular">{{ active_sign.sample_count }}</span> real photo examples out of <span class="tabular">{{ active_sign.total_dataset_images_fmt }}</span> reference images for this sign.
+          </span>
+        </div>
+
+        <div class="note-box">
+          <strong>How to Study This Sign</strong>
+          <span style="color: var(--ink-secondary);">
+            Browse the {{ active_sign.sample_count }} real photos on the left to see natural differences in wrist angle, lighting, and finger spacing. Use Mirror to match your preferred hand.
+          </span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;" id="viewerActionLinks">
+          {% if active_sign.lesson_slug %}
+            <a href="/lessons/{{ active_sign.lesson_slug }}/" id="viewerLessonLink" class="btn btn-primary">Open Video Lesson</a>
+            <a href="/recognize/?target={{ active_sign.lesson_slug }}" id="viewerRecognizeLink" class="btn btn-secondary">Practice with Camera</a>
+          {% else %}
+            <a href="/lessons/" id="viewerLessonLink" class="btn btn-secondary" style="display: none;">Open Video Lesson</a>
+            <a href="{% url 'recognizer' %}" id="viewerRecognizeLink" class="btn btn-primary">Practice with Camera</a>
+          {% endif %}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--bg-subtle);">
+          <a
+            href="{% url 'sign_explorer' %}?sign={{ active_sign.prev_code }}"
+            id="prevSignLink"
+            data-sign-trigger="{{ active_sign.prev_code }}"
+            class="btn btn-secondary btn-sm"
+          >&larr; Prev Sign ({{ active_sign.prev_code }})</a>
+          <a
+            href="{% url 'sign_explorer' %}?sign={{ active_sign.next_code }}"
+            id="nextSignLink"
+            data-sign-trigger="{{ active_sign.next_code }}"
+            class="btn btn-secondary btn-sm"
+          >Next Sign ({{ active_sign.next_code }}) &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Filter Bar & Complete 35-Sign Visual Gallery -->
+  <div class="filter-toolbar" style="margin-bottom: 20px;">
+    <div class="segmented-bar" role="navigation" aria-label="Filter signs by category">
+      <a href="{% url 'sign_explorer' %}?category=all{% if query %}&q={{ query|urlencode }}{% endif %}" class="seg-btn {% if category == 'all' %}is-active{% endif %}">All {{ catalog.total_classes }} Signs</a>
+      <a href="{% url 'sign_explorer' %}?category=number{% if query %}&q={{ query|urlencode }}{% endif %}" class="seg-btn {% if category == 'number' %}is-active{% endif %}">Numbers (1–9)</a>
+      <a href="{% url 'sign_explorer' %}?category=alphabet{% if query %}&q={{ query|urlencode }}{% endif %}" class="seg-btn {% if category == 'alphabet' %}is-active{% endif %}">Alphabets (A–Z)</a>
+    </div>
+
+    <form method="get" action="{% url 'sign_explorer' %}" class="search-form">
+      <input type="hidden" name="category" value="{{ category }}" />
+      <label for="signSearch" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Search ISL dataset signs</label>
+      <input
+        id="signSearch"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search letter, number, or handedness..."
+        class="text-input"
+      />
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      {% if category != 'all' or query %}
+        <a href="{% url 'sign_explorer' %}" class="btn btn-secondary btn-sm">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if catalog.signs %}
+  <div class="kaggle-gallery-grid" data-testid="kaggle-signs-grid">
+    {% for s in catalog.signs %}
+    <a
+      href="{% url 'sign_explorer' %}?sign={{ s.code }}{% if category != 'all' %}&category={{ category }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}"
+      class="kaggle-sign-card {% if active_sign and active_sign.code == s.code %}is-selected{% endif %}"
+      data-sign-trigger="{{ s.code }}"
+    >
+      <div class="kaggle-card-photo">
+        <img src="{{ s.cover_url }}" alt="Real ISL hand sign for {{ s.title }}" loading="lazy" />
+        <span class="kaggle-code-badge tabular">{{ s.code }}</span>
+      </div>
+      <div class="kaggle-card-body">
+        <div class="kaggle-card-title-row">
+          <strong>{{ s.title }}</strong>
+          <span class="kaggle-card-dev">{{ s.devanagari }}</span>
+        </div>
+        <div class="meta-line" style="font-size: 0.78rem;">
+          <span>{{ s.handedness }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="tabular">{{ s.total_dataset_images }} photos</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="surface-card" style="text-align: center; padding: 48px 24px;">
+    <h2 style="font-size: 1.25rem; margin-bottom: 8px;">No signs match "{{ query }}"</h2>
+    <p class="lead" style="margin: 0 auto 18px;">Try searching for a letter A–Z, a number 1–9, or reset your filter.</p>
+    <a href="{% url 'sign_explorer' %}" class="btn btn-primary">Show All 35 Signs</a>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="surface-card" style="text-align: center; padding: 48px 24px;">
+    <h2 style="font-size: 1.25rem; margin-bottom: 8px;">Sign Photo Gallery Is Loading</h2>
+    <p class="lead" style="margin: 0 auto 18px;">The real hand sign photos are currently unavailable. Please check back in a moment or explore our interactive video lessons.</p>
+    <a href="{% url 'lesson_list' %}" class="btn btn-primary">Browse Video Lessons</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    var activeSign = {{ active_sign_json|safe }};
+    if (!activeSign) return;
+
+    var sampleIndex = 0;
+    var mainImg = document.getElementById("viewerMainImg");
+    var sampleCounter = document.getElementById("viewerSampleCounter");
+    var thumbStrip = document.getElementById("viewerThumbStrip");
+    var titleEl = document.getElementById("viewerTitle");
+    var devEl = document.getElementById("viewerDevanagari");
+    var noteEl = document.getElementById("viewerNote");
+    var catEl = document.getElementById("viewerCategory");
+    var handEl = document.getElementById("viewerHandedness");
+    var countEl = document.getElementById("viewerDatasetCount");
+    var lessonLink = document.getElementById("viewerLessonLink");
+    var recogLink = document.getElementById("viewerRecognizeLink");
+    var prevSignLink = document.getElementById("prevSignLink");
+    var nextSignLink = document.getElementById("nextSignLink");
+    var jumpIndicator = document.getElementById("selectedJumpIndicator");
+    var prevSampleBtn = document.getElementById("prevSampleBtn");
+    var nextSampleBtn = document.getElementById("nextSampleBtn");
+    var shuffleBtn = document.getElementById("shuffleSampleBtn");
+    var mirrorBtn = document.getElementById("mirrorPhotoBtn");
+    var inspectorStage = document.getElementById("signInspectorStage");
+
+    function renderSample(idx) {
+      var urls = activeSign.sample_urls || [];
+      if (!urls.length) return;
+      sampleIndex = (idx + urls.length) % urls.length;
+      mainImg.src = urls[sampleIndex];
+      mainImg.alt = "Real Indian Sign Language photograph for " + activeSign.title + " (sample " + (sampleIndex + 1) + ")";
+      sampleCounter.textContent = "Sample " + (sampleIndex + 1) + " / " + urls.length;
+      var btns = thumbStrip.querySelectorAll(".kaggle-thumb-btn");
+      btns.forEach(function (b, i) {
+        b.classList.toggle("is-active", i === sampleIndex);
+      });
+    }
+
+    function rebuildThumbs() {
+      var urls = activeSign.sample_urls || [];
+      thumbStrip.innerHTML = "";
+      urls.forEach(function (url, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kaggle-thumb-btn" + (idx === 0 ? " is-active" : "");
+        btn.setAttribute("data-sample-index", String(idx));
+        btn.setAttribute("aria-label", "View sample " + (idx + 1) + " for " + activeSign.title);
+        var img = document.createElement("img");
+        img.src = url;
+        img.alt = activeSign.title + " variation " + (idx + 1);
+        btn.appendChild(img);
+        btn.addEventListener("click", function () {
+          renderSample(idx);
+        });
+        thumbStrip.appendChild(btn);
+      });
+    }
+
+    function highlightSelection(code) {
+      document.querySelectorAll("[data-sign-trigger]").forEach(function (el) {
+        var isMatch = el.getAttribute("data-sign-trigger") === code;
+        if (el.classList.contains("jump-chip")) {
+          el.classList.toggle("is-active", isMatch);
+        } else if (el.classList.contains("kaggle-sign-card")) {
+          el.classList.toggle("is-selected", isMatch);
+        }
+      });
+    }
+
+    function applySignDetail(data, scrollIntoView) {
+      activeSign = data;
+      sampleIndex = 0;
+      titleEl.textContent = data.title;
+      devEl.textContent = data.devanagari;
+      noteEl.textContent = data.note;
+      catEl.textContent = data.category_label;
+      handEl.textContent = data.handedness;
+      countEl.innerHTML = 'Showing <span class="tabular">' + data.sample_count + '</span> real photo examples out of <span class="tabular">' + data.total_dataset_images_fmt + '</span> reference images for this sign.';
+      if (jumpIndicator) {
+        jumpIndicator.innerHTML = "Viewing: <strong>" + data.title + "</strong>";
+      }
+
+      if (data.lesson_slug) {
+        lessonLink.href = "/lessons/" + data.lesson_slug + "/";
+        lessonLink.style.display = "inline-flex";
+        lessonLink.className = "btn btn-primary";
+        recogLink.href = "/recognize/?target=" + data.lesson_slug;
+        recogLink.textContent = "Practice with Camera";
+        recogLink.className = "btn btn-secondary";
+      } else {
+        lessonLink.style.display = "none";
+        recogLink.href = "/recognize/";
+        recogLink.textContent = "Practice with Camera";
+        recogLink.className = "btn btn-primary";
+      }
+
+      prevSignLink.href = "/signs/?sign=" + encodeURIComponent(data.prev_code);
+      prevSignLink.setAttribute("data-sign-trigger", data.prev_code);
+      prevSignLink.innerHTML = "&larr; Prev Sign (" + data.prev_code + ")";
+
+      nextSignLink.href = "/signs/?sign=" + encodeURIComponent(data.next_code);
+      nextSignLink.setAttribute("data-sign-trigger", data.next_code);
+      nextSignLink.innerHTML = "Next Sign (" + data.next_code + ") &rarr;";
+
+      rebuildThumbs();
+      renderSample(0);
+      highlightSelection(data.code);
+
+      if (window.history && window.history.replaceState) {
+        var url = new URL(window.location.href);
+        url.searchParams.set("sign", data.code);
+        window.history.replaceState({}, "", url.toString());
+      }
+      if (scrollIntoView && inspectorStage) {
+        inspectorStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function loadSign(code, scrollIntoView) {
+      fetch("/api/kaggle-signs/" + encodeURIComponent(code) + "/")
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("Failed")); })
+        .then(function (data) { applySignDetail(data, scrollIntoView); })
+        .catch(function () { window.location.href = "/signs/?sign=" + encodeURIComponent(code); });
+    }
+
+    thumbStrip.querySelectorAll(".kaggle-thumb-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        renderSample(parseInt(btn.getAttribute("data-sample-index") || "0", 10));
+      });
+    });
+
+    prevSampleBtn.addEventListener("click", function () { renderSample(sampleIndex - 1); });
+    nextSampleBtn.addEventListener("click", function () { renderSample(sampleIndex + 1); });
+    shuffleBtn.addEventListener("click", function () {
+      var len = (activeSign.sample_urls || []).length;
+      if (len <= 1) return;
+      var nextIdx = sampleIndex;
+      while (nextIdx === sampleIndex) {
+        nextIdx = Math.floor(Math.random() * len);
+      }
+      renderSample(nextIdx);
+    });
+
+    mirrorBtn.addEventListener("click", function () {
+      var mirrored = mainImg.classList.toggle("is-mirrored");
+      mirrorBtn.setAttribute("aria-pressed", mirrored ? "true" : "false");
+      mirrorBtn.textContent = mirrored ? "Mirror: On" : "Mirror: Off";
+    });
+
+    document.addEventListener("click", function (ev) {
+      var trigger = ev.target.closest("[data-sign-trigger]");
+      if (!trigger) return;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      ev.preventDefault();
+      var code = trigger.getAttribute("data-sign-trigger");
+      var shouldScroll = trigger.classList.contains("kaggle-sign-card");
+      loadSign(code, shouldScroll);
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mudralab-isl-academy"
+version = "2.0.0"
+description = "Indian Sign Language (ISL) learning academy with 48 interactive lessons, real multi-angle photo tutorials, and MobileNetV2 live camera hand-sign recognition."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "django>=5.2,<6.0",
+    "ai-edge-litert>=1.2.0",
+    "numpy>=2.0.0",
+    "pillow>=11.0.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "tensorflow-cpu>=2.18.0",
+    "matplotlib>=3.9.0",
+    "kagglehub>=0.3.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["academy*", "isl_web*", "src*", "ml*"]

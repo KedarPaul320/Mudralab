@@ -1,0 +1,469 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}{{ item.label }} Tutorial — MudraLab ISL Academy{% endblock %}
+
+{% block content %}
+<div class="meta-line" style="margin-bottom: 14px;">
+  <a href="{% url 'lesson_list' %}" style="color: var(--accent); font-weight: 600;">&larr; All Lessons</a>
+  <span class="meta-sep" aria-hidden="true">/</span>
+  <span>{{ item.category_label }}</span>
+  <span class="meta-sep" aria-hidden="true">·</span>
+  <span>{{ item.difficulty }}</span>
+  <span class="meta-sep" aria-hidden="true">·</span>
+  <span>{{ item.handedness }}</span>
+</div>
+
+<div class="section-header" style="margin-bottom: 24px;">
+  <div>
+    <h1 class="page-title">{{ item.label }} <span style="font-weight: 500; color: var(--ink-muted); font-size: 0.72em;">{{ item.devanagari }}</span></h1>
+    <p class="lead">Pronunciation: {{ item.pronunciation }} · {{ item.summary }}</p>
+  </div>
+  <div class="control-group">
+    <form method="post" action="{% url 'toggle_lesson_complete' item.slug %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="/lessons/{{ item.slug }}/" />
+      {% if item.completed %}
+        <button type="submit" id="lessonCompleteBtn" class="btn btn-success">Completed (Mark Incomplete)</button>
+      {% else %}
+        <button type="submit" id="lessonCompleteBtn" class="btn btn-secondary">Mark Lesson Complete</button>
+      {% endif %}
+    </form>
+    <a href="#livePracticeSection" class="btn btn-primary">Practice Live with Camera</a>
+  </div>
+</div>
+
+<section class="studio-split" aria-label="Interactive video tutorial player and posture guide">
+  <!-- Left Zone: Interactive Multi-Frame Video Stage (plus optional YouTube Embed) -->
+  <div class="player-stage">
+    {% if item.video_url %}
+    <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div class="segmented-bar" role="tablist" aria-label="Tutorial video source">
+        <button type="button" class="seg-btn is-active" id="showFramePlayerBtn">Step-by-Step Player</button>
+        <button type="button" class="seg-btn" id="showEmbedPlayerBtn">Instructor Video</button>
+      </div>
+      <span class="meta-line">Captions &amp; step transcript below</span>
+    </div>
+    <div id="embedVideoStage" style="display: none; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; margin-bottom: 14px; background: #0f172a;">
+      <iframe
+        src="{{ item.video_url }}"
+        title="{{ item.label }} Indian Sign Language video tutorial"
+        style="width: 100%; height: 100%; border: 0;"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+    {% endif %}
+
+    <div class="video-viewport {% if item.is_real_photo_sequence %}is-real-photo{% endif %}" id="frameVideoStage">
+      <img
+        id="tutorialFrameImg"
+        src="{{ item.frames.0 }}"
+        alt="{% if item.is_real_photo_sequence %}Multi-angle real hand sign demonstration of {{ item.label }}{% else %}Frame-by-frame Indian Sign Language demonstration of {{ item.label }}{% endif %}"
+        referrerpolicy="no-referrer"
+      />
+      {% if item.is_real_photo_sequence %}
+      <span class="viewport-angle-tag tabular" id="viewportAngleBadge">Real Angle 1 / {{ item.frame_count }}</span>
+      {% endif %}
+    </div>
+
+    <div class="player-scrubber-row">
+      <div class="scrubber-meta">
+        <span id="phaseLabel">{% if item.is_real_photo_sequence %}View: <strong>Front &amp; Setup Angle</strong>{% else %}Phase: <strong>Prepare Posture</strong>{% endif %}</span>
+        <span class="tabular" id="frameCounter">{% if item.is_real_photo_sequence %}Angle{% else %}Frame{% endif %} 1 / {{ item.frame_count }}</span>
+      </div>
+      <label for="frameScrubber" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Scrub tutorial timeline</label>
+      <input
+        id="frameScrubber"
+        type="range"
+        min="0"
+        max="{{ item.frame_count|add:'-1' }}"
+        value="0"
+        class="range-slider"
+      />
+    </div>
+
+    <div class="player-controls">
+      <div class="control-group">
+        <button type="button" id="playPauseBtn" class="btn btn-primary btn-sm">Pause</button>
+        <button type="button" id="prevFrameBtn" class="btn btn-secondary btn-sm">{% if item.is_real_photo_sequence %}Prev Angle{% else %}Prev Frame{% endif %}</button>
+        <button type="button" id="nextFrameBtn" class="btn btn-secondary btn-sm">{% if item.is_real_photo_sequence %}Next Angle{% else %}Next Frame{% endif %}</button>
+        <button type="button" id="mirrorToggleBtn" class="btn btn-secondary btn-sm" aria-pressed="false">Mirror: Off</button>
+      </div>
+
+      <div class="segmented-bar" role="group" aria-label="Playback speed">
+        <button type="button" class="seg-btn speed-btn" data-speed="0.5">0.5x</button>
+        <button type="button" class="seg-btn speed-btn" data-speed="0.75">0.75x</button>
+        <button type="button" class="seg-btn speed-btn is-active" data-speed="1">1.0x</button>
+        <button type="button" class="seg-btn speed-btn" data-speed="1.5">1.5x</button>
+      </div>
+    </div>
+
+    <div class="lesson-filmstrip" id="lessonFilmstrip" role="group" aria-label="Select tutorial angle or frame">
+      {% for frame_url in item.frames %}
+      <button
+        type="button"
+        class="lesson-filmstrip-btn {% if forloop.first %}is-active{% endif %}"
+        data-frame-index="{{ forloop.counter0 }}"
+        aria-label="Jump to {% if item.is_real_photo_sequence %}real angle{% else %}frame{% endif %} {{ forloop.counter }} for {{ item.label }}"
+      >
+        <img src="{{ frame_url }}" alt="{{ item.label }} view {{ forloop.counter }}" loading="lazy" />
+        <span class="tabular">{{ forloop.counter }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="meta-line" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bg-subtle);">
+      {% if item.is_real_photo_sequence %}
+      <span>Real multi-angle hand photographs</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Tap any thumbnail above to freeze and inspect that angle</span>
+      {% else %}
+      <span>Indigo dots mark fingertip &amp; palm reference anchors</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Blue arrows trace movement path</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right Zone: Synchronized Posture Breakdown & Pedagogical Notes -->
+  <div class="surface-card">
+    <h2 style="font-size: 1.25rem;">Step-by-Step Posture Guide</h2>
+    <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 6px 0 0;">
+      Each step highlights automatically as the signing motion progresses through Prepare, Hold, and Release.
+    </p>
+
+    <ol class="step-list" id="postureStepList">
+      {% for step in item.posture_steps %}
+      <li class="step-item {% if forloop.first %}is-active-step{% endif %}" data-step-index="{{ forloop.counter0 }}">
+        <span class="step-num tabular">{{ forloop.counter }}</span>
+        <span style="font-size: 0.92rem; color: var(--ink-primary);">{{ step }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+
+    <div class="note-box">
+      <strong class="status-text-warn">Common Mistake to Avoid</strong>
+      <span style="color: var(--ink-secondary);">{{ item.common_mistake }}</span>
+    </div>
+
+    <div class="note-box">
+      <strong>Cultural, Regional &amp; Accessibility Note</strong>
+      <span style="color: var(--ink-secondary);">
+        {{ item.cultural_note }} Indian Sign Language varies by region across India—review signs alongside certified ISL educators and deaf community mentors (such as ISLRTC reference dictionaries). Full keyboard navigation and text captions are enabled on every lesson.
+      </span>
+    </div>
+
+    {% if item.practice_count > 0 %}
+    <div class="note-box">
+      <strong>Your Practice History</strong>
+      <span class="tabular" style="color: var(--ink-secondary);">
+        Practiced {{ item.practice_count }} time(s) · Best match score: {{ item.best_confidence }}%
+      </span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Inline Live Camera Practice Check for This Lesson -->
+<section id="livePracticeSection" class="lesson-practice-section" aria-labelledby="live-practice-heading">
+  <div class="section-header" style="margin-bottom: 18px;">
+    <div>
+      <div class="kicker">Live Camera Practice</div>
+      <h2 id="live-practice-heading" class="section-title">Practice "{{ item.label }}" Live with Your Camera</h2>
+      <p class="lead">Center your hand in the guide frame and hold {{ item.label }} steady for a moment to complete this lesson automatically.</p>
+    </div>
+    <a href="{% url 'recognizer' %}?target={{ item.slug }}" class="btn btn-secondary btn-sm">Open Full Practice Studio &rarr;</a>
+  </div>
+
+  <div class="studio-split">
+    <div class="player-stage">
+      {% include "academy/components/webrtc_camera.html" with component_id="lessonWebrtcCamera" target_slug=item.slug target_label=item.label pass_threshold=confidence_pass_pct variant="lesson" show_bench_fallback=False %}
+    </div>
+
+    <div class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+      <div>
+        <h3 style="font-size: 1.15rem; margin: 0 0 12px;">Live Sign Check</h3>
+        <div id="lessonPredHero" class="prediction-hero">
+          <div class="meta-line" style="justify-content: space-between; margin-bottom: 6px;">
+            <span id="lessonPredStatus" style="font-weight: 600; color: var(--ink-secondary);">Waiting for your hand</span>
+          </div>
+          <div id="lessonPredLabel" class="prediction-big-label">—</div>
+          <div class="meta-line" style="margin-top: 4px;">
+            <span>Match: <strong id="lessonPredConf" class="tabular">--%</strong></span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Goal: <strong>{{ item.label }}</strong></span>
+          </div>
+          <p id="lessonPredFeedback" style="margin: 10px 0 0; font-size: 0.88rem; color: var(--ink-secondary);">
+            Turn on your camera and enable Auto-Check for instant feedback on your hand posture for {{ item.label }}.
+          </p>
+        </div>
+
+        <div id="lessonAnnotatedWrap" class="annotated-preview-wrap" style="display: none;">
+          <img id="lessonAnnotatedImg" src="" alt="Hand framing preview for {{ item.label }}" referrerpolicy="no-referrer" />
+          <div style="font-size: 0.84rem; color: var(--ink-secondary);">
+            <strong style="display: block; color: var(--ink-primary); margin-bottom: 4px;">Hand Framing Preview</strong>
+            Keep your hand clearly inside the blue guide box with good lighting for the best results.
+          </div>
+        </div>
+      </div>
+
+      <div class="note-box" style="margin-top: 0;">
+        <strong>Posture Reminder</strong>
+        <span style="color: var(--ink-secondary);">{{ item.posture_steps.0 }} {{ item.posture_steps.1 }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if kaggle_samples %}
+<section class="surface-card" style="margin-top: 28px;" aria-labelledby="kaggle-lesson-ref-heading">
+  <div class="section-header" style="margin-bottom: 16px;">
+    <div>
+      <div class="kicker">Real Photo Examples</div>
+      <h2 id="kaggle-lesson-ref-heading" style="font-size: 1.25rem; margin: 4px 0 4px;">Real Hand Sign Photographs for {{ item.label }}</h2>
+      <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 0;">
+        Showing {{ kaggle_samples.sample_urls|length }} real-world photo variations so you can see natural hand angles and lighting.
+      </p>
+    </div>
+    <a href="{% url 'sign_explorer' %}?sign={{ kaggle_samples.code }}" class="btn btn-secondary btn-sm">See All {{ kaggle_samples.sample_count }} Photos &rarr;</a>
+  </div>
+  <div class="lesson-kaggle-grid">
+    {% for photo_url in kaggle_samples.sample_urls %}
+    <a href="{% url 'sign_explorer' %}?sign={{ kaggle_samples.code }}" class="lesson-kaggle-tile">
+      <img src="{{ photo_url }}" alt="Real Indian Sign Language photograph for {{ item.label }} example {{ forloop.counter }}" loading="lazy" />
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<hr class="divider-line" />
+
+<nav aria-label="Lesson navigation" style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+  <div>
+    {% if prev_lesson %}
+      <a href="{% url 'lesson_detail' prev_lesson.slug %}" class="btn btn-secondary">&larr; Previous: {{ prev_lesson.label }}</a>
+    {% endif %}
+  </div>
+  <div>
+    {% if next_lesson %}
+      <a href="{% url 'lesson_detail' next_lesson.slug %}" class="btn btn-secondary">Next: {{ next_lesson.label }} &rarr;</a>
+    {% endif %}
+  </div>
+</nav>
+
+{% if related_lessons %}
+<section class="section-block" aria-labelledby="related-heading">
+  <h2 id="related-heading" class="section-title" style="margin-bottom: 18px;">More in {{ item.category_label }}</h2>
+  <div class="lessons-grid">
+    {% for rel in related_lessons %}
+    <article class="lesson-card">
+      <a href="{% url 'lesson_detail' rel.slug %}" class="lesson-thumb">
+        <img src="{{ rel.preview_webp }}" alt="Tutorial preview for {{ rel.label }}" referrerpolicy="no-referrer" />
+      </a>
+      <div class="lesson-body">
+        <div class="lesson-head">
+          <h3 class="lesson-title"><a href="{% url 'lesson_detail' rel.slug %}">{{ rel.label }}</a></h3>
+          <span class="lesson-devanagari">{{ rel.devanagari }}</span>
+        </div>
+        <p class="lesson-summary">{{ rel.summary }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'academy/js/webrtc_camera.js' %}"></script>
+<script>
+  (function () {
+    var lessonCamera = document.getElementById("lessonWebrtcCamera");
+    var predHero = document.getElementById("lessonPredHero");
+    var predStatus = document.getElementById("lessonPredStatus");
+    var predLatency = document.getElementById("lessonPredLatency");
+    var predLabel = document.getElementById("lessonPredLabel");
+    var predConf = document.getElementById("lessonPredConf");
+    var predFeedback = document.getElementById("lessonPredFeedback");
+    var annotatedWrap = document.getElementById("lessonAnnotatedWrap");
+    var annotatedImg = document.getElementById("lessonAnnotatedImg");
+    var completeBtn = document.getElementById("lessonCompleteBtn");
+
+    if (lessonCamera) {
+      lessonCamera.addEventListener("isl:prediction", function (ev) {
+        var data = ev.detail && ev.detail.data;
+        if (!data) return;
+        predHero.classList.remove("is-matched", "is-adjust");
+        if (data.matched_target) {
+          predHero.classList.add("is-matched");
+          predStatus.textContent = "Target Matched";
+          predStatus.className = "status-text-ok";
+        } else {
+          predHero.classList.add("is-adjust");
+          predStatus.textContent = "Adjust Posture";
+          predStatus.className = "status-text-warn";
+        }
+        predLabel.textContent = data.predicted_label;
+        predConf.textContent = Number(data.confidence).toFixed(1) + "%";
+        if (predLatency) {
+          predLatency.textContent = Number(data.latency_ms).toFixed(1) + " ms";
+        }
+        predFeedback.textContent = data.feedback;
+        if (data.annotated_preview && annotatedWrap && annotatedImg) {
+          annotatedImg.src = data.annotated_preview;
+          annotatedWrap.style.display = "flex";
+        }
+      });
+
+      lessonCamera.addEventListener("isl:lesson-completed", function () {
+        if (completeBtn) {
+          completeBtn.className = "btn btn-success";
+          completeBtn.textContent = "Completed (Mark Incomplete)";
+        }
+      });
+    }
+  })();
+</script>
+<script>
+  (function () {
+    var frames = {{ frames_json|safe }};
+    var isRealPhotoSequence = {{ item.is_real_photo_sequence|yesno:"true,false" }};
+    var imgEl = document.getElementById("tutorialFrameImg");
+    var scrubber = document.getElementById("frameScrubber");
+    var counter = document.getElementById("frameCounter");
+    var angleBadge = document.getElementById("viewportAngleBadge");
+    var phaseLabel = document.getElementById("phaseLabel");
+    var playBtn = document.getElementById("playPauseBtn");
+    var prevBtn = document.getElementById("prevFrameBtn");
+    var nextBtn = document.getElementById("nextFrameBtn");
+    var mirrorBtn = document.getElementById("mirrorToggleBtn");
+    var speedBtns = document.querySelectorAll(".speed-btn");
+    var stepItems = document.querySelectorAll("#postureStepList .step-item");
+    var filmstripBtns = document.querySelectorAll("#lessonFilmstrip .lesson-filmstrip-btn");
+
+    var current = 0;
+    var playing = true;
+    var speed = 1.0;
+    var timer = null;
+
+    // Preload all tutorial keyframes for silky playback
+    frames.forEach(function (src) {
+      var pre = new Image();
+      pre.src = src;
+    });
+
+    function renderFrame(idx) {
+      current = (idx + frames.length) % frames.length;
+      imgEl.src = frames[current];
+      scrubber.value = String(current);
+      var unitLabel = isRealPhotoSequence ? "Angle " : "Frame ";
+      counter.textContent = unitLabel + (current + 1) + " / " + frames.length;
+      if (angleBadge) {
+        angleBadge.textContent = "Real Angle " + (current + 1) + " / " + frames.length;
+      }
+
+      var ratio = current / Math.max(1, frames.length - 1);
+      var stepIdx = ratio < 0.34 ? 0 : (ratio < 0.72 ? 1 : 2);
+      if (isRealPhotoSequence) {
+        var viewName = stepIdx === 0 ? "Hand Setup View" : (stepIdx === 1 ? "Clear Finger Alignment" : "Alternate Angle & Hold");
+        phaseLabel.innerHTML = "View: <strong>" + viewName + "</strong>";
+      } else {
+        var phaseName = stepIdx === 0 ? "Prepare Posture" : (stepIdx === 1 ? "Hold Peak Sign" : "Smooth Release");
+        phaseLabel.innerHTML = "Phase: <strong>" + phaseName + "</strong>";
+      }
+
+      stepItems.forEach(function (el, i) {
+        el.classList.toggle("is-active-step", i === stepIdx);
+      });
+      filmstripBtns.forEach(function (btn, i) {
+        var active = i === current;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function schedule() {
+      if (timer) clearInterval(timer);
+      if (!playing) return;
+      var baseMs = isRealPhotoSequence ? 560 : 140;
+      var intervalMs = Math.max(90, Math.round(baseMs / speed));
+      timer = setInterval(function () {
+        renderFrame(current + 1);
+      }, intervalMs);
+    }
+
+    function pausePlayback() {
+      playing = false;
+      playBtn.textContent = "Play";
+      schedule();
+    }
+
+    playBtn.addEventListener("click", function () {
+      playing = !playing;
+      playBtn.textContent = playing ? "Pause" : "Play";
+      schedule();
+    });
+
+    prevBtn.addEventListener("click", function () {
+      pausePlayback();
+      renderFrame(current - 1);
+    });
+
+    nextBtn.addEventListener("click", function () {
+      pausePlayback();
+      renderFrame(current + 1);
+    });
+
+    scrubber.addEventListener("input", function () {
+      pausePlayback();
+      renderFrame(parseInt(scrubber.value, 10));
+    });
+
+    filmstripBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        pausePlayback();
+        renderFrame(parseInt(btn.getAttribute("data-frame-index") || "0", 10));
+      });
+    });
+
+    mirrorBtn.addEventListener("click", function () {
+      var mirrored = imgEl.classList.toggle("is-mirrored");
+      mirrorBtn.setAttribute("aria-pressed", mirrored ? "true" : "false");
+      mirrorBtn.textContent = mirrored ? "Mirror: On" : "Mirror: Off";
+    });
+
+    speedBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        speed = parseFloat(btn.getAttribute("data-speed") || "1");
+        speedBtns.forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        schedule();
+      });
+    });
+
+    var showFrameBtn = document.getElementById("showFramePlayerBtn");
+    var showEmbedBtn = document.getElementById("showEmbedPlayerBtn");
+    var frameStage = document.getElementById("frameVideoStage");
+    var embedStage = document.getElementById("embedVideoStage");
+    if (showFrameBtn && showEmbedBtn && frameStage && embedStage) {
+      showFrameBtn.addEventListener("click", function () {
+        frameStage.style.display = "flex";
+        embedStage.style.display = "none";
+        showFrameBtn.classList.add("is-active");
+        showEmbedBtn.classList.remove("is-active");
+      });
+      showEmbedBtn.addEventListener("click", function () {
+        frameStage.style.display = "none";
+        embedStage.style.display = "block";
+        showEmbedBtn.classList.add("is-active");
+        showFrameBtn.classList.remove("is-active");
+      });
+    }
+
+    renderFrame(0);
+    schedule();
+  })();
+</script>
+{% endblock %}

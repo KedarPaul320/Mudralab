@@ -1,0 +1,438 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}Live Hand Sign Practice — MudraLab{% endblock %}
+
+{% block content %}
+<div class="section-header" style="margin-bottom: 24px;">
+  <div>
+    <div class="kicker">Interactive Camera Practice</div>
+    <h1 class="page-title">Practice Your Hand Signs Live</h1>
+    <p class="lead">Turn on your camera, try guided practice samples, or upload a hand photo for instant feedback on your posture.</p>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+    <label for="targetSignSelect" style="font-size: 0.88rem; font-weight: 600; color: var(--ink-secondary);">Practice Sign:</label>
+    <select id="targetSignSelect" class="select-input" aria-label="Select sign to practice">
+      <option value="">Free Practice (Any Sign)</option>
+      {% for item in lessons %}
+        <option value="{{ item.slug }}" data-label="{{ item.label }}" {% if target_slug == item.slug %}selected{% endif %}>{{ item.label }} ({{ item.devanagari }})</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<section class="studio-split" aria-label="Hand sign camera practice and live feedback">
+  <!-- Left Zone: Interactive Camera & Practice Stage -->
+  <div class="player-stage">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+      <div class="segmented-bar" role="tablist" aria-label="Practice mode">
+        <button type="button" role="tab" aria-selected="true" class="seg-btn mode-tab is-active" data-mode="webcam">Live Camera</button>
+        <button type="button" role="tab" aria-selected="false" class="seg-btn mode-tab" data-mode="bench">Practice Samples</button>
+        <button type="button" role="tab" aria-selected="false" class="seg-btn mode-tab" data-mode="upload">Upload Photo</button>
+      </div>
+      <span class="meta-line" id="inputStatusText">Ready</span>
+    </div>
+
+    <!-- Mode 1: Live Camera Stream -->
+    <div id="panelWebcam" data-panel="webcam">
+      {% include "academy/components/webrtc_camera.html" with component_id="studioWebrtcCamera" target_slug=target_slug target_label=target_item.label|default:"" pass_threshold=confidence_pass_pct variant="studio" show_bench_fallback=True %}
+    </div>
+
+    <!-- Mode 2: Practice Samples -->
+    <div id="panelBench" data-panel="bench" style="display: none;">
+      <p style="margin: 0 0 10px; font-size: 0.9rem; color: var(--ink-secondary);">
+        Tap any sign below to try a sample hand posture and see how it is recognized.
+      </p>
+      <div class="sample-bench-grid" data-testid="sample-bench-grid">
+        {% for item in lessons %}
+        <button
+          type="button"
+          class="sample-tile"
+          data-sample-slug="{{ item.slug }}"
+          aria-label="Practice sample for {{ item.label }}"
+        >
+          <img src="{{ item.sample_png }}" alt="{{ item.label }} hand gesture sample" referrerpolicy="no-referrer" />
+          <span>{{ item.label }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Mode 3: Upload Hand Photo -->
+    <div id="panelUpload" data-panel="upload" style="display: none;">
+      <form id="uploadForm" style="display: flex; flex-direction: column; gap: 16px; padding: 12px 0;">
+        <div>
+          <label for="handImageFile" style="display: block; font-weight: 600; margin-bottom: 6px;">Choose a hand sign photo (PNG, JPG, or WebP)</label>
+          <input id="handImageFile" type="file" name="image" accept="image/*" class="text-input" style="width: 100%;" required />
+        </div>
+        <p style="margin: 0; font-size: 0.86rem; color: var(--ink-muted);">
+          Tip: Plain, well-lit backgrounds with clear finger separation give the clearest results.
+        </p>
+        <div>
+          <button type="submit" id="uploadSubmitBtn" class="btn btn-primary">Check Hand Sign Photo</button>
+        </div>
+      </form>
+    </div>
+
+    {% if target_item %}
+    <div class="note-box" id="targetCueCard" style="margin-top: 18px;">
+      <strong>Posture Tip: {{ target_item.label }} ({{ target_item.devanagari }})</strong>
+      <span style="color: var(--ink-secondary);">{{ target_item.posture_steps.0 }} {{ target_item.posture_steps.1 }}</span>
+    </div>
+    {% endif %}
+
+    <div class="note-box" style="margin-top: 14px;">
+      <strong>Privacy &amp; How Mastery Works</strong>
+      <span style="color: var(--ink-secondary);">
+        Hold your chosen sign steady for a moment to complete the lesson and earn XP. Your camera stays private on your device and video is never recorded or saved.
+      </span>
+    </div>
+  </div>
+
+  <!-- Right Zone: Live Feedback & Recent Practice History -->
+  <div class="surface-card">
+    <h2 style="font-size: 1.25rem; margin-bottom: 14px;">Live Sign Feedback</h2>
+
+    <div id="predictionHero" class="prediction-hero" data-testid="prediction-output">
+      <div class="meta-line" style="justify-content: space-between; margin-bottom: 6px;">
+        <span id="predictionStatusLabel" style="font-weight: 600; color: var(--ink-secondary);">Waiting for your hand sign</span>
+      </div>
+      <div id="predictionBigLabel" class="prediction-big-label">—</div>
+      <div id="predictionSubMeta" class="meta-line" style="margin-top: 4px;">
+        <span>Match: <strong id="predictionConfidence" class="tabular">--%</strong></span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span id="predictionDevanagari">Start your camera or try a sample</span>
+      </div>
+      <p id="predictionFeedback" style="margin: 12px 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
+        Place your hand inside the guide box on the left to see which sign is recognized and get posture tips.
+      </p>
+      <div id="studioHoldCompleteBanner" style="display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--semantic-ok-bg); color: var(--semantic-ok); font-weight: 600; font-size: 0.9rem;"></div>
+    </div>
+
+    <div id="annotatedPreviewWrap" class="annotated-preview-wrap" style="display: none;">
+      <img id="annotatedPreviewImg" src="" alt="Hand framing preview" referrerpolicy="no-referrer" />
+      <div style="font-size: 0.84rem; color: var(--ink-secondary);">
+        <strong style="display: block; color: var(--ink-primary); margin-bottom: 4px;">Hand Framing Preview</strong>
+        The blue box shows where your hand was detected. Keep your fingers clearly visible for the best match.
+      </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <h3 style="font-size: 1rem;">Closest Matching Signs</h3>
+      <div id="topProbList" class="prob-list">
+        <div style="font-size: 0.88rem; color: var(--ink-muted);">Try a sign to see the closest matches here.</div>
+      </div>
+    </div>
+
+    <hr class="divider-line" style="margin: 22px 0;" />
+
+    <div>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+        <h3 style="font-size: 1rem;">Recent Practice History</h3>
+        <span class="meta-line tabular" id="historyCount">{{ recent_logs|length }} recent</span>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" aria-label="Recent sign practice history">
+          <thead>
+            <tr>
+              <th>Sign</th>
+              <th>Match</th>
+              <th>Mode</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            {% for log in recent_logs %}
+            <tr>
+              <td><strong>{{ log.predicted_label }}</strong></td>
+              <td class="tabular">{{ log.confidence|floatformat:1 }}%</td>
+              <td>{% if log.source == 'webcam' %}Camera{% elif log.source == 'sample' %}Practice Sample{% else %}Photo Upload{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr id="emptyHistoryRow">
+              <td colspan="3" style="color: var(--ink-muted); text-align: center;">No signs practiced yet in this session.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'academy/js/webrtc_camera.js' %}"></script>
+<script>
+  (function () {
+    var modeTabs = document.querySelectorAll(".mode-tab");
+    var panels = document.querySelectorAll("[data-panel]");
+    var targetSelect = document.getElementById("targetSignSelect");
+    var inputStatusText = document.getElementById("inputStatusText");
+    var cameraRoot = document.getElementById("studioWebrtcCamera");
+
+    // Output elements
+    var predHero = document.getElementById("predictionHero");
+    var predStatus = document.getElementById("predictionStatusLabel");
+    var predLatency = document.getElementById("predictionLatency");
+    var predBig = document.getElementById("predictionBigLabel");
+    var predConf = document.getElementById("predictionConfidence");
+    var predDev = document.getElementById("predictionDevanagari");
+    var predFeedback = document.getElementById("predictionFeedback");
+    var holdBanner = document.getElementById("studioHoldCompleteBanner");
+    var topProbList = document.getElementById("topProbList");
+    var annotatedWrap = document.getElementById("annotatedPreviewWrap");
+    var annotatedImg = document.getElementById("annotatedPreviewImg");
+    var historyBody = document.getElementById("historyTableBody");
+    var historyCount = document.getElementById("historyCount");
+
+    var busy = false;
+    var passThreshold = {{ confidence_pass_pct|default:85 }};
+
+    function getCameraCtrl() {
+      return window.MudraLabWebRTCCamera ? window.MudraLabWebRTCCamera.get("studioWebrtcCamera") : null;
+    }
+
+    function switchMode(mode) {
+      if (mode !== "webcam") {
+        var ctrl = getCameraCtrl();
+        if (ctrl) ctrl.stop();
+      }
+      modeTabs.forEach(function (t) {
+        var active = t.getAttribute("data-mode") === mode;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      panels.forEach(function (p) {
+        p.style.display = p.getAttribute("data-panel") === mode ? "block" : "none";
+      });
+    }
+
+    modeTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        switchMode(tab.getAttribute("data-mode"));
+      });
+    });
+
+    if (targetSelect) {
+      targetSelect.addEventListener("change", function () {
+        var opt = targetSelect.options[targetSelect.selectedIndex];
+        var label = opt ? (opt.getAttribute("data-label") || "") : "";
+        var ctrl = getCameraCtrl();
+        if (ctrl) {
+          ctrl.setTarget(targetSelect.value, label);
+        }
+      });
+    }
+
+    function renderPrediction(data, fromWebRTC) {
+      predHero.classList.remove("is-matched", "is-adjust");
+      if (data.target_slug) {
+        if (data.matched_target) {
+          predHero.classList.add("is-matched");
+          predStatus.textContent = "Verified Target Match";
+          predStatus.className = "status-text-ok";
+        } else {
+          predHero.classList.add("is-adjust");
+          predStatus.textContent = "Adjust Posture to Match Target";
+          predStatus.className = "status-text-warn";
+        }
+      } else {
+        predStatus.textContent = "Gesture Recognized";
+        predStatus.className = "status-text-ok";
+      }
+
+      predBig.textContent = data.predicted_label;
+      predConf.textContent = Number(data.confidence).toFixed(1) + "%";
+      predDev.textContent = data.devanagari;
+      if (predLatency) {
+        predLatency.textContent = Number(data.latency_ms).toFixed(1) + " ms";
+      }
+      predFeedback.textContent = data.feedback;
+
+      // Single-shot test bench / upload completion verification (WebRTC uses its 3-frame hold meter)
+      var confNum = Number(data.confidence);
+      if (!fromWebRTC && data.target_slug && data.matched_target && confNum >= passThreshold) {
+        holdBanner.style.display = "block";
+        holdBanner.textContent = "Detected: " + data.predicted_label + " (" + confNum.toFixed(1) + "%) — verifying lesson completion";
+        fetch("/api/complete/" + encodeURIComponent(data.target_slug) + "/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confidence: confNum / 100.0 }),
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.ok) {
+              holdBanner.textContent = res.points_awarded > 0
+                ? "Lesson complete: " + res.label + " (+" + res.points_awarded + " XP added to your dashboard & leaderboard)"
+                : "Lesson verified: " + res.label + " at " + confNum.toFixed(1) + "% confidence";
+            }
+          })
+          .catch(function () {});
+      } else if (!fromWebRTC && holdBanner) {
+        holdBanner.style.display = "none";
+      }
+
+      if (data.annotated_preview) {
+        annotatedImg.src = data.annotated_preview;
+        annotatedWrap.style.display = "flex";
+      }
+
+      topProbList.innerHTML = "";
+      (data.top_predictions || []).forEach(function (item) {
+        var row = document.createElement("div");
+        row.className = "prob-row";
+
+        var nameSpan = document.createElement("span");
+        nameSpan.textContent = item.label;
+
+        var barBg = document.createElement("div");
+        barBg.className = "prob-bar-bg";
+        var barFill = document.createElement("div");
+        barFill.className = "prob-bar-fill";
+        barFill.style.width = Math.min(100, Number(item.confidence || 0)) + "%";
+        barBg.appendChild(barFill);
+
+        var pctSpan = document.createElement("span");
+        pctSpan.className = "tabular";
+        pctSpan.style.textAlign = "right";
+        pctSpan.textContent = Number(item.confidence || 0).toFixed(1) + "%";
+
+        row.appendChild(nameSpan);
+        row.appendChild(barBg);
+        row.appendChild(pctSpan);
+        topProbList.appendChild(row);
+      });
+
+      var emptyRow = document.getElementById("emptyHistoryRow");
+      if (emptyRow) emptyRow.remove();
+
+      var tr = document.createElement("tr");
+      var tdSign = document.createElement("td");
+      var strongSign = document.createElement("strong");
+      strongSign.textContent = data.predicted_label;
+      tdSign.appendChild(strongSign);
+
+      var tdConf = document.createElement("td");
+      tdConf.className = "tabular";
+      tdConf.textContent = Number(data.confidence).toFixed(1) + "%";
+
+      var tdSrc = document.createElement("td");
+      var srcMap = { webcam: "Camera", upload: "Photo Upload", sample: "Practice Sample" };
+      tdSrc.textContent = srcMap[data.source] || data.source || "Camera";
+
+      tr.appendChild(tdSign);
+      tr.appendChild(tdConf);
+      tr.appendChild(tdSrc);
+      historyBody.insertBefore(tr, historyBody.firstChild);
+      while (historyBody.children.length > 10) {
+        historyBody.removeChild(historyBody.lastChild);
+      }
+      historyCount.textContent = historyBody.children.length + " recent";
+    }
+
+    // Wire custom events from the reusable live camera component
+    if (cameraRoot) {
+      cameraRoot.addEventListener("isl:prediction", function (ev) {
+        var detail = ev.detail || {};
+        if (detail.data) {
+          renderPrediction(detail.data, true);
+          inputStatusText.textContent = "Sign checked";
+        }
+      });
+
+      cameraRoot.addEventListener("isl:lesson-completed", function (ev) {
+        var res = ev.detail || {};
+        if (holdBanner) {
+          holdBanner.style.display = "block";
+          holdBanner.textContent = res.points_awarded > 0
+            ? "Lesson complete: " + res.label + " (+" + res.points_awarded + " XP added to your dashboard & leaderboard)"
+            : "Lesson verified: " + res.label + " (" + Number(res.confidence || 0).toFixed(1) + "% match)";
+        }
+      });
+
+      cameraRoot.addEventListener("isl:camera-state", function (ev) {
+        var st = ev.detail && ev.detail.state;
+        if (st === "active") {
+          inputStatusText.textContent = "Camera on";
+        } else if (st === "stopped") {
+          inputStatusText.textContent = "Camera off";
+        } else if (st === "error") {
+          inputStatusText.textContent = "Camera unavailable";
+        }
+      });
+
+      cameraRoot.addEventListener("isl:switch-bench", function () {
+        switchMode("bench");
+      });
+    }
+
+    function sendJsonRecognition(payload, statusLabel) {
+      if (busy) return;
+      busy = true;
+      inputStatusText.textContent = statusLabel || "Checking hand sign...";
+      fetch("/api/recognize/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            predFeedback.textContent = res.body.error || "Could not check this sign. Please try again.";
+            inputStatusText.textContent = "Try again";
+          } else {
+            renderPrediction(res.body, false);
+            inputStatusText.textContent = "Sign checked";
+          }
+        })
+        .catch(function () {
+          predFeedback.textContent = "Could not reach the practice service. Please check your connection and try again.";
+          inputStatusText.textContent = "Connection error";
+        })
+        .finally(function () {
+          busy = false;
+        });
+    }
+
+    // Practice Sample tiles
+    var tiles = document.querySelectorAll(".sample-tile");
+    tiles.forEach(function (tile) {
+      tile.addEventListener("click", function () {
+        tiles.forEach(function (t) { t.classList.remove("is-selected"); });
+        tile.classList.add("is-selected");
+        var slug = tile.getAttribute("data-sample-slug");
+        sendJsonRecognition({
+          sample_slug: slug,
+          target_slug: targetSelect.value,
+        }, "Checking practice sample...");
+      });
+    });
+
+    // Photo Upload form
+    var uploadForm = document.getElementById("uploadForm");
+    uploadForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var fileInput = document.getElementById("handImageFile");
+      if (!fileInput.files || !fileInput.files.length) return;
+      var fd = new FormData();
+      fd.append("image", fileInput.files[0]);
+      fd.append("target_slug", targetSelect.value);
+      inputStatusText.textContent = "Checking your photo...";
+      fetch("/api/recognize/", { method: "POST", body: fd })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            predFeedback.textContent = res.body.error || "Could not check that photo. Please try a clearer image.";
+            inputStatusText.textContent = "Try again";
+          } else {
+            renderPrediction(res.body, false);
+            inputStatusText.textContent = "Photo checked";
+          }
+        })
+        .catch(function () {
+          predFeedback.textContent = "Could not upload your photo. Please check your connection and try again.";
+        });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "academy/base.html" %}
+
+{% block title %}MudraLab — Learn Indian Sign Language{% endblock %}
+
+{% block content %}
+<section class="hero-split" aria-labelledby="hero-heading">
+  <div class="hero-copy">
+    <div class="kicker">Indian Sign Language Learning Academy</div>
+    <h1 id="hero-heading" class="hero-title">Learn Indian Sign Language with Guided Video &amp; Live Practice</h1>
+    <p class="lead">
+      Study step-by-step handshapes, everyday greetings, numbers, and fingerspelling—then practice in front of your camera for instant posture feedback.
+    </p>
+    <div class="hero-actions">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'recognizer' %}" class="btn btn-primary">Practice with Camera</a>
+        <a href="{% url 'lesson_list' %}" class="btn btn-secondary">Browse {{ overview.total_lessons }} Lessons</a>
+      {% else %}
+        <a href="{% url 'account' %}" class="btn btn-primary">Sign In to Start Learning</a>
+        <a href="{% url 'sign_explorer' %}" class="btn btn-secondary">Preview 35 Real Signs</a>
+      {% endif %}
+    </div>
+    <div class="meta-line">
+      <span>{{ overview.total_lessons }} lessons (Words, A–Z, 1–9)</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Multi-angle photo guides</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Live camera feedback</span>
+    </div>
+  </div>
+
+  <div class="hero-media-frame">
+    {% if hero_image %}
+      <img src="{{ hero_image }}" alt="Indian Sign Language educator demonstrating the Namaste greeting gesture in a sunlit studio" referrerpolicy="no-referrer" />
+    {% else %}
+      <img src="/media-assets/tutorials/namaste.webp" alt="Animated demonstration of the Namaste sign in Indian Sign Language" referrerpolicy="no-referrer" style="object-fit: contain; padding: 20px;" />
+    {% endif %}
+    <div class="hero-caption">
+      <strong>Namaste (नमस्ते)</strong> · Two-handed respectful greeting
+    </div>
+  </div>
+</section>
+
+<section class="kpi-strip-unified kpi-strip-4" style="margin-top: 36px;" aria-label="Academy overview">
+  <div class="kpi-unified-cell">
+    {% if request.user.is_authenticated %}
+      <div class="kpi-value tabular">{{ overview.completed_lessons }}/{{ overview.total_lessons }}</div>
+      <div class="kpi-label">Lessons Completed</div>
+    {% else %}
+      <div class="kpi-value tabular">{{ overview.total_lessons }} Lessons</div>
+      <div class="kpi-label">Words, A–Z &amp; 1–9</div>
+    {% endif %}
+  </div>
+  <div class="kpi-unified-cell">
+    <div class="kpi-value tabular">35 Signs</div>
+    <div class="kpi-label">Real Hand Photos</div>
+  </div>
+  <div class="kpi-unified-cell">
+    {% if request.user.is_authenticated %}
+      <div class="kpi-value tabular">{{ overview.total_recognitions }}</div>
+      <div class="kpi-label">Live Signs Practiced</div>
+    {% else %}
+      <div class="kpi-value tabular">16 Angles</div>
+      <div class="kpi-label">Multi-Angle Views</div>
+    {% endif %}
+  </div>
+  <div class="kpi-unified-cell">
+    <div class="kpi-value tabular">{{ overview.model_test_accuracy }}%</div>
+    <div class="kpi-label">Recognition Accuracy</div>
+  </div>
+</section>
+
+<section class="section-block" aria-labelledby="tracks-heading">
+  <div class="section-header">
+    <div>
+      <h2 id="tracks-heading" class="section-title">Learning Tracks</h2>
+      <p class="lead">Move step by step from everyday greetings to the manual alphabet and numbers.</p>
+    </div>
+    <a href="{% url 'lesson_list' %}" class="card-text-link">View all {{ overview.total_lessons }} lessons &rarr;</a>
+  </div>
+
+  <div class="tracks-grid">
+    {% for track in tracks %}
+    <a href="{% url 'lesson_list' %}?category={{ track.key }}" class="track-card">
+      <div class="track-media">
+        {% if track.image %}
+          <img src="{{ track.image }}" alt="{{ track.title }}" referrerpolicy="no-referrer" />
+        {% else %}
+          <img src="/media-assets/tutorials/{{ track.sample_sign }}.webp" alt="{{ track.title }}" referrerpolicy="no-referrer" style="object-fit: contain; padding: 14px;" />
+        {% endif %}
+      </div>
+      <div class="track-body">
+        <div class="meta-line">
+          <span class="tabular">{{ track.count }} lessons</span>
+          {% if request.user.is_authenticated %}
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="tabular">{{ track.completed }} mastered</span>
+          {% endif %}
+        </div>
+        <h3 class="track-title">{{ track.title }}</h3>
+        <p class="track-desc">{{ track.description }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-block" aria-labelledby="featured-heading">
+  <div class="section-header">
+    <div>
+      <h2 id="featured-heading" class="section-title">Featured Tutorials</h2>
+      <p class="lead">Slow-motion playback, mirror mode, and clear posture checkpoints.</p>
+    </div>
+    <a href="{% url 'quiz' %}" class="card-text-link">Take a quick quiz &rarr;</a>
+  </div>
+
+  <div class="lessons-grid">
+    {% for item in featured_lessons %}
+    <article class="lesson-card">
+      <a href="{% url 'lesson_detail' item.slug %}" class="lesson-thumb">
+        <img src="{{ item.preview_webp }}" alt="Animated Indian Sign Language tutorial for {{ item.label }}" referrerpolicy="no-referrer" />
+      </a>
+      <div class="lesson-body">
+        <div class="meta-line">
+          <span>{{ item.category_label }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>{{ item.handedness }}</span>
+        </div>
+        <div class="lesson-head">
+          <h3 class="lesson-title"><a href="{% url 'lesson_detail' item.slug %}">{{ item.label }}</a></h3>
+          <span class="lesson-devanagari">{{ item.devanagari }}</span>
+        </div>
+        <div class="lesson-footer">
+          {% if item.completed %}
+            <span class="status-text-ok">Completed</span>
+          {% else %}
+            <span style="color: var(--ink-muted);">{{ item.difficulty }}</span>
+          {% endif %}
+          <a href="{% url 'lesson_detail' item.slug %}" class="card-text-link">Open &rarr;</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-block" aria-labelledby="home-leaderboard-heading">
+  <div class="section-header">
+    <div>
+      <h2 id="home-leaderboard-heading" class="section-title">Community Leaderboard</h2>
+      <p class="lead">Earn XP from lessons, camera practice, and quizzes.</p>
+    </div>
+    <a href="{% url 'leaderboard' %}" class="card-text-link">Full leaderboard &rarr;</a>
+  </div>
+
+  {% if top_learners %}
+  <div class="data-table-wrap">
+    <table class="data-table" aria-label="Top five Indian Sign Language learners">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Learner</th>
+          <th>Location</th>
+          <th>Signs Mastered</th>
+          <th>Streak</th>
+          <th style="text-align: right;">Total XP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top_learners %}
+        <tr class="{% if row.is_current_user %}is-highlighted-row{% endif %}">
+          <td class="tabular"><strong>#{{ row.rank }}</strong></td>
+          <td><strong>{{ row.display_name }}</strong>{% if row.is_current_user %} <span class="status-text-ok">You</span>{% endif %}</td>
+          <td style="color: var(--ink-secondary);">{{ row.city }}</td>
+          <td class="tabular">{{ row.lessons_completed }} / {{ overview.total_lessons }}</td>
+          <td class="tabular">{{ row.current_streak }}d</td>
+          <td class="tabular" style="text-align: right;"><strong>{{ row.xp_fmt }} XP</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="surface-card empty-state-box">
+    <h3 style="font-size: 1.1rem; margin-bottom: 6px;">Be the first learner on the leaderboard</h3>
+    <p style="color: var(--ink-secondary); max-width: 48ch; margin: 0 auto 16px;">
+      Sign in with Google and finish your first lesson or camera practice session to earn XP and appear here.
+    </p>
+    <a href="{% url 'account' %}" class="btn btn-primary btn-sm">Sign In with Google</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

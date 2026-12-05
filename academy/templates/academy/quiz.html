@@ -1,0 +1,138 @@
+{% extends "academy/base.html" %}
+
+{% block title %}ISL Practice Quiz — MudraLab Academy{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="kicker">{% if is_personalized %}Custom Practice Quiz{% else %}Sign Language Practice Quiz{% endif %}</div>
+    <h1 class="page-title">{% if is_personalized %}Personalized ISL Assessment{% else %}Indian Sign Language Practice Quiz{% endif %}</h1>
+    <p class="lead">
+      {% if is_personalized %}
+        Focused on signs you missed earlier or haven't practiced yet so you can build confidence faster.
+      {% else %}
+        Watch each animated signing clip and select the matching Indian Sign Language meaning. Earn +20 XP for every correct answer.
+      {% endif %}
+    </p>
+  </div>
+  <div class="segmented-bar" role="navigation" aria-label="Quiz topic filter">
+    <a href="{% url 'quiz' %}?mode=personalized" class="seg-btn {% if is_personalized %}is-active{% endif %}">Personalized</a>
+    {% for cat in categories %}
+      <a href="{% url 'quiz' %}?category={{ cat.key }}" class="seg-btn {% if not is_personalized and category == cat.key %}is-active{% endif %}">{{ cat.label }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if validation_error %}
+  <div class="alert-banner alert-error" role="alert">{{ validation_error }}</div>
+{% endif %}
+
+{% if graded %}
+  <div class="alert-banner alert-ok" role="status" data-testid="quiz-result-banner">
+    <strong>Quiz Graded: {{ graded.score }} / {{ graded.total }} Correct ({{ graded.accuracy_pct }}%) · +{{ graded.xp_earned }} XP</strong> —
+    Saved to your progress history.
+    <a href="{% url 'dashboard' %}" style="text-decoration: underline; margin-left: 10px; font-weight: 600;">View Dashboard</a>
+    <a href="{% url 'quiz' %}{% if is_personalized %}?mode=personalized{% else %}?category={{ category }}{% endif %}" style="text-decoration: underline; margin-left: 10px; font-weight: 600;">Start a New Quiz</a>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 36px;">
+    {% for row in graded.items %}
+    <article class="quiz-card">
+      <div class="quiz-media">
+        <img src="{{ row.image_url }}" alt="ISL sign for {{ row.correct_label }}" referrerpolicy="no-referrer" />
+      </div>
+      <div>
+        <div class="meta-line" style="margin-bottom: 6px;">
+          <span class="tabular">Question {{ row.index }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          {% if row.is_correct %}
+            <span class="status-text-ok">Correct</span>
+          {% else %}
+            <span class="status-text-err">Incorrect</span>
+          {% endif %}
+        </div>
+        <h2 style="font-size: 1.25rem;">{{ row.correct_label }} ({{ row.devanagari }})</h2>
+        <p style="margin: 6px 0 8px; font-size: 0.92rem; color: var(--ink-secondary);">{{ row.summary }}</p>
+        <div class="meta-line">
+          <span>Your answer: <strong>{{ row.selected_label }}</strong></span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <a href="{% url 'lesson_detail' row.slug %}" style="color: var(--accent); font-weight: 600;">Review Tutorial &rarr;</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <form method="post" action="{% url 'quiz' %}" style="display: flex; flex-direction: column; gap: 20px;">
+    {% csrf_token %}
+    <input type="hidden" name="category" value="{{ category }}" />
+    <input type="hidden" name="mode" value="{% if is_personalized %}personalized{% else %}standard{% endif %}" />
+
+    {% for q in questions %}
+    <fieldset class="quiz-card" style="border: 1px solid var(--border-hairline); margin: 0;">
+      <legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Question {{ q.index }}</legend>
+      <div class="quiz-media">
+        <img src="{{ q.image_url }}" alt="Animated Indian Sign Language gesture for question {{ q.index }}" referrerpolicy="no-referrer" />
+      </div>
+      <div>
+        <div class="meta-line" style="margin-bottom: 6px;">
+          <span class="tabular">Question {{ q.index }} of {{ questions|length }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>{{ q.category }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>{{ q.handedness }}</span>
+          {% if q.focus_reason %}
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span style="color: var(--accent); font-weight: 600;">{{ q.focus_reason }}</span>
+          {% endif %}
+        </div>
+        <h2 style="font-size: 1.2rem;">Which Indian Sign Language sign is shown?</h2>
+        <div class="quiz-options">
+          {% for opt in q.options %}
+          <label class="quiz-option-label">
+            <input type="radio" name="q_{{ q.index }}" value="{{ opt.slug }}" />
+            <span><strong>{{ opt.label }}</strong> <span style="color: var(--ink-muted); font-size: 0.85rem;">{{ opt.devanagari }}</span></span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </fieldset>
+    {% endfor %}
+
+    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+      <button type="submit" class="btn btn-primary">Submit Quiz Answers</button>
+      <a href="{% url 'quiz' %}?category={{ category }}" class="btn btn-secondary">Shuffle New Questions</a>
+    </div>
+  </form>
+{% endif %}
+
+<section class="section-block" aria-labelledby="quiz-history-heading">
+  <h2 id="quiz-history-heading" class="section-title" style="margin-bottom: 16px;">Recent Quiz Attempts</h2>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Topic</th>
+          <th>Score</th>
+          <th>Accuracy</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for att in recent_attempts %}
+        <tr>
+          <td class="tabular">{{ att.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ att.category_filter|title }}</td>
+          <td class="tabular">{{ att.score }} / {{ att.total_questions }}</td>
+          <td class="tabular"><strong>{{ att.accuracy_pct|floatformat:1 }}%</strong></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" style="color: var(--ink-muted); text-align: center;">Complete your first quiz above to start recording accuracy trends.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

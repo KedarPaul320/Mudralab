@@ -1,0 +1,315 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}126-Feature Landmark Data Collector — MudraLab ISL Academy{% endblock %}
+
+{% block content %}
+<div class="section-header" style="margin-bottom: 24px;">
+  <div>
+    <div class="kicker">TensorFlow Training Pipeline · 126-Feature Canonical Hand Landmarks</div>
+    <h1 class="page-title">ISL Landmark Dataset Collector</h1>
+    <p class="lead">
+      Capture wrist-relative, scale-normalized 126-float hand landmark vectors (<code>label,f0..f125</code>) across multiple signers, export <code>data/landmarks.csv</code>, and train a person-holdout TensorFlow MLP.
+    </p>
+  </div>
+  <div class="control-group">
+    <a href="{% url 'download_landmarks_csv' %}" class="btn btn-secondary">Download landmarks.csv</a>
+    <a href="{% url 'recognizer' %}" class="btn btn-primary">Open Live Recognizer</a>
+  </div>
+</div>
+
+<section class="kpi-strip" style="margin-top: 0; margin-bottom: 28px;" aria-label="Landmark dataset readiness overview">
+  <div class="kpi-cell">
+    <div class="kpi-value tabular" id="kpiTotalRows">{{ summary.total_rows }}</div>
+    <div class="kpi-label">Total 126-Float Samples</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular" id="kpiSigners">{{ summary.unique_signers }}</div>
+    <div class="kpi-label">Distinct Signers (Person-Split)</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">{{ summary.unique_labels }} / 18</div>
+    <div class="kpi-label">ISL Signs Covered</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular" id="kpiModelAcc">
+      {% if summary.metrics.held_out_accuracy_pct %}{{ summary.metrics.held_out_accuracy_pct }}%{% else %}Not Trained{% endif %}
+    </div>
+    <div class="kpi-label">
+      {% if summary.metrics.split_strategy == 'person_holdout' %}Unseen-Signer Holdout Acc{% else %}Landmark MLP Accuracy{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="studio-split" aria-label="Landmark capture controls and skeleton preview">
+  <!-- Left Column: Capture Controls & Live 21-Point Skeleton Canvas -->
+  <div class="player-stage">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+      <h2 style="font-size: 1.2rem;">Capture 126-Float Landmark Burst</h2>
+      <span class="meta-line" id="collectStatusText">Ready to capture</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; margin-bottom: 16px;">
+      <div class="form-field">
+        <label for="collectSignSelect">Sign Label (matches model class)</label>
+        <select id="collectSignSelect" class="select-input">
+          {% for item in lessons %}
+            <option value="{{ item.slug }}">{{ item.label }} ({{ item.slug }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="signerIdInput">Signer ID (for unseen-person test split)</label>
+        <input id="signerIdInput" type="text" class="text-input" value="{{ default_signer }}" placeholder="e.g. signer_priya_01" />
+      </div>
+      <div class="form-field">
+        <label for="handModeSelect">Hand Configuration</label>
+        <select id="handModeSelect" class="select-input">
+          <option value="right">Right Hand</option>
+          <option value="left">Left Hand</option>
+          <option value="both">Both Hands (Sorted L→R)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="camera-stage-box" style="aspect-ratio: 16 / 9; background: #0f172a;">
+      <canvas id="skeletonCanvas" width="560" height="315" style="width: 100%; height: 100%; display: block;"></canvas>
+    </div>
+
+    <div class="player-controls" style="margin-top: 14px;">
+      <div class="control-group">
+        <button type="button" id="captureBurstBtn" class="btn btn-primary btn-sm">Capture 10 Normalized Samples</button>
+        <button type="button" id="testLandmarkBtn" class="btn btn-secondary btn-sm">Verify Vector with Landmark MLP</button>
+      </div>
+      <span class="meta-line tabular">2 hands × 21 pts × (x, y, z) = 126 floats</span>
+    </div>
+
+    <div id="collectFeedback" class="alert-banner" style="display: none; margin-top: 14px; margin-bottom: 0;"></div>
+
+    <div class="note-box" style="margin-top: 16px;">
+      <strong>Privacy Notice (India DPDP Act 2023)</strong>
+      <span style="color: var(--ink-secondary);">
+        Only 126 anonymized numerical hand-point coordinates (wrist-relative, scale-normalized) are written to <code>data/landmarks.csv</code>. Raw camera video is never recorded or uploaded. Learners under 18 require verifiable parental consent before contributing training data.
+      </span>
+    </div>
+  </div>
+
+  <!-- Right Column: Train Person-Holdout TensorFlow Model & Confusion Diagnostics -->
+  <div class="surface-card">
+    <h2 style="font-size: 1.25rem; margin-bottom: 8px;">Train TensorFlow Landmark Classifier</h2>
+    <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 0 0 16px;">
+      Runs <code>python ml/train.py data/landmarks.csv</code> using <strong>person-level holdout</strong> (entire signers are held out for testing so accuracy reflects unseen people) and saves <code>models/isl_model.npz</code> + <code>models/labels.json</code>.
+    </p>
+
+    <form id="trainForm" style="margin-bottom: 18px;">
+      {% csrf_token %}
+      <button type="submit" id="trainModelBtn" class="btn btn-primary">Train Person-Holdout TensorFlow MLP</button>
+    </form>
+
+    <div id="trainResultBox" class="note-box" style="margin-bottom: 18px;">
+      <strong>Latest Training Report</strong>
+      <div id="trainMetricsText" style="color: var(--ink-secondary); font-size: 0.88rem; margin-top: 4px;">
+        {% if summary.metrics.held_out_accuracy_pct %}
+          Held-out accuracy: <strong class="tabular">{{ summary.metrics.held_out_accuracy_pct }}%</strong> across {{ summary.metrics.num_classes }} signs ({{ summary.metrics.total_samples }} samples, {{ summary.metrics.unique_signers }} signers, split: <code>{{ summary.metrics.split_strategy }}</code>).
+        {% else %}
+          Click "Train Person-Holdout TensorFlow MLP" above or run <code>python ml/train.py data/landmarks.csv</code> in your terminal.
+        {% endif %}
+      </div>
+    </div>
+
+    <h3 style="font-size: 1rem; margin-bottom: 10px;">Dataset Collection Checklist</h3>
+    <ul style="margin: 0 0 18px; padding-left: 18px; color: var(--ink-secondary); font-size: 0.88rem; display: flex; flex-direction: column; gap: 6px;">
+      <li>Aim for 200–300 samples per sign across at least 5–10 distinct signers.</li>
+      <li>Vary lighting, camera distance, background, and left/right/both hand orientation.</li>
+      <li>Static single-frame MLP excels at alphabets &amp; numbers; dynamic motion words (such as AI4Bharat INCLUDE clips) can later extend to a 30-frame LSTM/Transformer.</li>
+      <li>Pass threshold is calibrated at <strong class="tabular">{{ confidence_pass_pct }}%</strong> (<code>CONFIDENCE_PASS = 0.85</code>).</li>
+    </ul>
+
+    <div class="note-box">
+      <strong>Exact Feature Contract</strong>
+      <span style="color: var(--ink-secondary); font-size: 0.85rem;">
+        Hands sorted left-to-right by wrist X → translated relative to wrist <code>(0, 0, 0)</code> → divided by max hand radius → zero-padded to 126 floats. Identical across browser <code>landmarks.js</code> and Python <code>src/landmarks.py</code>.
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="section-block" aria-labelledby="dataset-coverage-heading">
+  <div class="section-header" style="margin-bottom: 16px;">
+    <div>
+      <h2 id="dataset-coverage-heading" class="section-title">Per-Sign Sample Coverage</h2>
+      <p style="margin: 4px 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
+        Live row counts parsed from <code>data/landmarks.csv</code> against the 200-sample production target per sign.
+      </p>
+    </div>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table" aria-label="Per-sign landmark sample counts">
+      <thead>
+        <tr>
+          <th>Sign</th>
+          <th>Class Label</th>
+          <th>Handedness</th>
+          <th>Collected Samples</th>
+          <th style="width: 240px;">Target Progress (200)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in summary.sign_rows %}
+        <tr data-sign-row="{{ row.slug }}">
+          <td><strong>{{ row.label }}</strong> <span style="color: var(--ink-muted); font-size: 0.85rem;">{{ row.devanagari }}</span></td>
+          <td class="tabular"><code>{{ row.slug }}</code></td>
+          <td>{{ row.handedness }}</td>
+          <td class="tabular"><strong class="sign-count-cell" data-slug="{{ row.slug }}">{{ row.count }}</strong></td>
+          <td>
+            <div class="progress-track">
+              <div class="progress-fill" data-bar-slug="{{ row.slug }}" style="width: {{ row.pct }}%;"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'academy/js/landmarks.js' %}"></script>
+<script>
+  (function () {
+    var signSelect = document.getElementById("collectSignSelect");
+    var signerInput = document.getElementById("signerIdInput");
+    var handSelect = document.getElementById("handModeSelect");
+    var captureBtn = document.getElementById("captureBurstBtn");
+    var testBtn = document.getElementById("testLandmarkBtn");
+    var trainForm = document.getElementById("trainForm");
+    var trainBtn = document.getElementById("trainModelBtn");
+    var statusText = document.getElementById("collectStatusText");
+    var feedbackBox = document.getElementById("collectFeedback");
+    var trainMetricsText = document.getElementById("trainMetricsText");
+    var canvas = document.getElementById("skeletonCanvas");
+
+    var lastVector = null;
+
+    function getCsrfToken() {
+      var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+      if (match) return decodeURIComponent(match[1]);
+      var input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+      return input ? input.value : "";
+    }
+
+    function showFeedback(message, isError) {
+      feedbackBox.style.display = "block";
+      feedbackBox.className = "alert-banner " + (isError ? "alert-error" : "alert-ok");
+      feedbackBox.textContent = message;
+    }
+
+    if (captureBtn) {
+      captureBtn.addEventListener("click", function () {
+        captureBtn.disabled = true;
+        statusText.textContent = "Appending 10 normalized 126-float rows...";
+        fetch("/api/collect/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+          body: JSON.stringify({
+            label: signSelect.value,
+            signer_id: signerInput.value.trim(),
+            hand_mode: handSelect.value,
+            generate_guided_burst: true,
+            burst_count: 10
+          })
+        })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showFeedback(res.body.error || "Capture failed.", true);
+              statusText.textContent = "Validation error";
+              return;
+            }
+            document.getElementById("kpiTotalRows").textContent = String(res.body.total_rows);
+            document.getElementById("kpiSigners").textContent = String(res.body.unique_signers);
+            var cell = document.querySelector('.sign-count-cell[data-slug="' + res.body.label + '"]');
+            if (cell) cell.textContent = String(res.body.label_count);
+            var bar = document.querySelector('[data-bar-slug="' + res.body.label + '"]');
+            if (bar) bar.style.width = Math.min(100, Math.round((res.body.label_count / 200) * 100)) + "%";
+            if (res.body.preview_vector && window.MudraLandmarks) {
+              lastVector = res.body.preview_vector;
+              window.MudraLandmarks.drawVectorOnCanvas(canvas, lastVector);
+            }
+            statusText.textContent = "Appended +" + res.body.added + " samples to data/landmarks.csv";
+            showFeedback(
+              "Saved " + res.body.added + " normalized 126-float landmark rows for '" + res.body.label + "' (signer: " + signerInput.value.trim() + "). Total for this sign: " + res.body.label_count + ".",
+              false
+            );
+          })
+          .catch(function () {
+            showFeedback("Network error while appending landmark data.", true);
+          })
+          .finally(function () {
+            captureBtn.disabled = false;
+          });
+      });
+    }
+
+    if (testBtn) {
+      testBtn.addEventListener("click", function () {
+        if (!lastVector) {
+          showFeedback("Capture a 10-sample burst first so there is an active 126-float vector to verify.", true);
+          return;
+        }
+        statusText.textContent = "Running TensorFlow Landmark MLP...";
+        fetch("/api/recognize-landmarks/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+          body: JSON.stringify({ landmarks: lastVector, target_slug: signSelect.value })
+        })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showFeedback(res.body.error || "Train the landmark model first.", true);
+              return;
+            }
+            showFeedback(
+              "Landmark MLP detected: " + res.body.label + " (" + res.body.confidence_pct + "%)" + (res.body.passed_threshold ? " — passes 85% threshold." : " — below 85% pass threshold."),
+              false
+            );
+            statusText.textContent = "Verified via models/isl_model.npz";
+          });
+      });
+    }
+
+    if (trainForm) {
+      trainForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        trainBtn.disabled = true;
+        trainBtn.textContent = "Training TensorFlow MLP...";
+        fetch("/api/collect/train/", {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showFeedback(res.body.error || "Training failed.", true);
+              return;
+            }
+            var m = res.body.metrics;
+            document.getElementById("kpiModelAcc").textContent = m.held_out_accuracy_pct + "%";
+            trainMetricsText.textContent =
+              "Held-out accuracy: " + m.held_out_accuracy_pct + "% across " + m.num_classes +
+              " signs (" + m.total_samples + " samples, " + m.unique_signers + " signers, strategy: " + m.split_strategy + "). Saved to models/isl_model.npz.";
+            showFeedback("Trained 126-feature TensorFlow MLP with " + m.held_out_accuracy_pct + "% unseen-signer accuracy.", false);
+          })
+          .catch(function () {
+            showFeedback("Network error during TensorFlow training.", true);
+          })
+          .finally(function () {
+            trainBtn.disabled = false;
+            trainBtn.textContent = "Train Person-Holdout TensorFlow MLP";
+          });
+      });
+    }
+  })();
+</script>
+{% endblock %}

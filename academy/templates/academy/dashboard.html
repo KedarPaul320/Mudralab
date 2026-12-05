@@ -1,0 +1,161 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Learner Dashboard — MudraLab ISL Academy{% endblock %}
+
+{% block content %}
+<div class="section-header dashboard-hero-header">
+  <div>
+    <div class="kicker">Dashboard</div>
+    <h1 class="page-title">Welcome back, {{ profile.display_name }}</h1>
+  </div>
+  <div class="control-group">
+    <a href="{% url 'recognizer' %}" class="btn btn-primary">Practice with Camera</a>
+    <a href="{% url 'quiz' %}?mode=personalized" class="btn btn-secondary">Take Quiz</a>
+  </div>
+</div>
+
+<section class="kpi-strip-unified kpi-strip-3" aria-label="Learner progress summary">
+  <div class="kpi-unified-cell">
+    <div class="kpi-value tabular">{{ profile.xp_points }} XP</div>
+    <div class="kpi-label">Total XP</div>
+  </div>
+  <div class="kpi-unified-cell">
+    <div class="kpi-value tabular">{{ overview.completed_lessons }} / {{ overview.total_lessons }}</div>
+    <div class="kpi-label">Signs Mastered ({{ overview.completion_pct }}%)</div>
+  </div>
+  <div class="kpi-unified-cell">
+    <div class="kpi-value tabular">{{ profile.current_streak }} day{% if profile.current_streak != 1 %}s{% endif %}</div>
+    <div class="kpi-label">
+      Study Streak{% if user_rank %} · Rank #{{ user_rank }}{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-grid dashboard-grid-minimal" aria-label="Next signs to practice and learning milestones">
+  <!-- Left Column: Top 3 Signs to Practice Next + Track Progress -->
+  <div class="surface-card surface-card-airy">
+    <div class="card-top-bar">
+      <h2 class="card-section-title">Continue Learning</h2>
+      <a href="{% url 'lesson_list' %}" class="card-text-link">All {{ overview.total_lessons }} lessons &rarr;</a>
+    </div>
+
+    <div class="focus-list focus-list-flat" data-testid="personalized-focus-list">
+      {% for item in focus_signs %}
+      <div class="focus-row focus-row-flat">
+        <img src="{{ item.preview_webp }}" alt="{{ item.label }} preview" class="focus-thumb" referrerpolicy="no-referrer" />
+        <div class="focus-row-text">
+          <div class="focus-row-title">
+            <strong>{{ item.label }}</strong>
+            <span class="focus-row-dev">{{ item.devanagari }}</span>
+          </div>
+          <div class="focus-row-reason">{{ item.reason }}</div>
+        </div>
+        <a href="{% url 'lesson_detail' item.slug %}" class="btn btn-secondary btn-sm">Practice</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <hr class="divider-line dashboard-inner-divider" />
+
+    <h3 class="card-sub-title">Track Progress</h3>
+    <div class="track-progress-stack">
+      {% for cat in category_progress %}
+      <div>
+        <div class="meta-line" style="justify-content: space-between; margin-bottom: 6px;">
+          <a href="{% url 'lesson_list' %}?category={{ cat.key }}" style="font-weight: 600; color: var(--ink-primary);">{{ cat.label }}</a>
+          <span class="tabular">{{ cat.completed }} / {{ cat.total }}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: {{ cat.pct }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Column: Top 3 Milestones + Expandable Disclosure + Quiet Link to Reminders -->
+  <div class="surface-card surface-card-airy dashboard-right-col">
+    <div>
+      <div class="card-top-bar">
+        <h2 class="card-section-title">Milestones</h2>
+        <span class="meta-line tabular">{{ unlocked_count }} / {{ total_milestones }} unlocked</span>
+      </div>
+
+      <div class="milestone-list milestone-list-flat" data-testid="milestone-list">
+        {% for m in primary_milestones %}
+        <div class="milestone-row milestone-row-flat {% if m.unlocked %}is-unlocked{% endif %}">
+          <div class="milestone-head">
+            <div>
+              <strong class="milestone-title">{{ m.title }}</strong>
+              <div class="milestone-desc">{{ m.description }}</div>
+            </div>
+            <div class="milestone-meta">
+              {% if m.unlocked %}
+                <span class="status-text-ok">Unlocked</span>
+              {% else %}
+                <span class="tabular milestone-count">{{ m.current }}{{ m.unit }} / {{ m.target }}{{ m.unit }}</span>
+              {% endif %}
+              <div class="tabular milestone-xp">+{{ m.xp_reward }} XP</div>
+            </div>
+          </div>
+          <div class="progress-track" style="margin-top: 10px;">
+            <div class="progress-fill {% if m.unlocked %}is-ok{% endif %}" style="width: {{ m.progress_pct }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if remaining_milestones %}
+      <details class="milestone-disclosure">
+        <summary>Show all {{ total_milestones }} milestones</summary>
+        <div class="milestone-list milestone-list-flat" style="margin-top: 10px;">
+          {% for m in remaining_milestones %}
+          <div class="milestone-row milestone-row-flat {% if m.unlocked %}is-unlocked{% endif %}">
+            <div class="milestone-head">
+              <div>
+                <strong class="milestone-title">{{ m.title }}</strong>
+                <div class="milestone-desc">{{ m.description }}</div>
+              </div>
+              <div class="milestone-meta">
+                {% if m.unlocked %}
+                  <span class="status-text-ok">Unlocked</span>
+                {% else %}
+                  <span class="tabular milestone-count">{{ m.current }}{{ m.unit }} / {{ m.target }}{{ m.unit }}</span>
+                {% endif %}
+                <div class="tabular milestone-xp">+{{ m.xp_reward }} XP</div>
+              </div>
+            </div>
+            <div class="progress-track" style="margin-top: 10px;">
+              <div class="progress-fill {% if m.unlocked %}is-ok{% endif %}" style="width: {{ m.progress_pct }}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </details>
+      {% endif %}
+    </div>
+
+    <div class="dashboard-account-note">
+      <div class="meta-line" style="justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px;">
+        <span>
+          Practice reminders &amp; alerts{% if unread_reminders %} · <strong class="tabular">{{ unread_reminders }} unread</strong>{% endif %}
+        </span>
+        <a href="{% url 'account' %}#reminders" class="card-text-link">Manage in Account &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if profile %}
+<script type="module">
+  import { syncProgressToFirestore } from "/static/academy/js/firebase_auth.js";
+  syncProgressToFirestore({
+    xpPoints: {{ profile.xp_points|default:0 }},
+    lessonsCompleted: {{ profile.lessons_completed_count|default:0 }},
+    currentStreak: {{ profile.current_streak|default:1 }},
+  }).catch(() => {});
+</script>
+{% endif %}
+{% endblock %}

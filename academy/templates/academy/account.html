@@ -1,0 +1,526 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}Your Account — MudraLab{% endblock %}
+
+{% block content %}
+<div class="section-header" style="margin-bottom: 24px;">
+  <div>
+    <div class="kicker">Learner Account</div>
+    <h1 class="page-title">
+      {% if request.user.is_authenticated and profile %}
+        Welcome, {{ profile.display_name }}
+      {% else %}
+        Sign In or Create Your MudraLab Account
+      {% endif %}
+    </h1>
+    <p class="lead">
+      Save your completed lessons, streaks, quiz scores, and leaderboard profile securely with your Google account.
+    </p>
+  </div>
+</div>
+
+{% if signin_notice %}
+<div class="alert-banner" style="background: var(--accent-soft); border-color: #bfdbfe; color: var(--ink-primary); margin-bottom: 20px;" role="status" data-testid="signin-required-notice">
+  <strong>Sign In Required</strong> — {{ signin_notice }}
+</div>
+{% endif %}
+
+<div id="firebaseAuthError" class="alert-banner alert-error" role="alert" style="display: none;"></div>
+<div id="firebaseAuthStatus" class="alert-banner alert-ok" role="status" style="display: none;"></div>
+
+{% if request.user.is_authenticated and profile %}
+<section class="studio-split">
+  <div class="surface-card">
+    <h2 style="font-size: 1.25rem; margin-bottom: 12px;">Your Profile</h2>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <th style="width: 180px;">Display Name</th>
+            <td><strong>{{ profile.display_name }}</strong></td>
+          </tr>
+          <tr>
+            <th>Email</th>
+            <td>{{ request.user.email|default:"Verified Google Account" }}</td>
+          </tr>
+          <tr>
+            <th>City</th>
+            <td>{{ profile.city }}</td>
+          </tr>
+          <tr>
+            <th>Total XP</th>
+            <td class="tabular"><strong>{{ profile.xp_points }} XP</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+      <a href="{% url 'dashboard' %}" class="btn btn-primary">Go to Dashboard</a>
+      <form id="logoutForm" method="post" action="{% url 'account_logout' %}">
+        {% csrf_token %}
+        <button type="submit" id="signOutBtn" class="btn btn-secondary">Sign Out</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="surface-card">
+    <h2 style="font-size: 1.25rem; margin-bottom: 8px;">Profile &amp; Privacy Settings</h2>
+    <p style="font-size: 0.88rem; color: var(--ink-secondary); margin: 0 0 16px;">
+      Choose how your name and city appear on the community leaderboard. Your email address is always kept private.
+    </p>
+
+    <form id="profileUpdateForm" method="post" action="{% url 'update_privacy_settings' %}" class="auth-form">
+      {% csrf_token %}
+      <div class="form-field">
+        <label for="editDisplayName">Display Name</label>
+        <input id="editDisplayName" type="text" name="display_name" class="text-input" value="{{ profile.display_name }}" required maxlength="80" />
+      </div>
+      <div class="form-field">
+        <label for="editCity">City</label>
+        <input id="editCity" type="text" name="city" class="text-input" value="{{ profile.city }}" required maxlength="64" />
+      </div>
+      <label class="pref-check">
+        <input id="editShowLeaderboard" type="checkbox" name="show_on_leaderboard" {% if profile.show_on_leaderboard %}checked{% endif %} />
+        <span>Show my display name &amp; XP on the community leaderboard</span>
+      </label>
+      <button type="submit" id="saveProfileBtn" class="btn btn-primary btn-sm" style="align-self: flex-start;">Save Changes</button>
+    </form>
+  </div>
+</section>
+
+<!-- Practice Reminders & Engagement Alerts Section -->
+<section class="surface-card surface-card-airy" id="reminders" style="margin-top: 28px;" aria-labelledby="reminders-heading">
+  <div class="section-header" style="margin-bottom: 16px;">
+    <div>
+      <h2 id="reminders-heading" style="font-size: 1.25rem;">Practice Reminders &amp; Alerts</h2>
+      <p style="margin: 4px 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
+        Stay on track with gentle reminders for your daily study streak, milestones, and leaderboard updates.
+      </p>
+    </div>
+  </div>
+
+  <div class="push-control-bar">
+    <div>
+      <strong style="display: block; font-size: 0.92rem;">Device Notifications</strong>
+      <span id="pushStatusText" style="font-size: 0.84rem; color: var(--ink-secondary);">
+        {% if notif_pref.browser_push_enabled %}Reminders enabled on this device{% else %}Turn on practice reminders for this browser{% endif %}
+      </span>
+    </div>
+    <div class="control-group">
+      <button type="button" id="enablePushBtn" class="btn btn-primary btn-sm">Turn On Reminders</button>
+      <button type="button" id="sendTestPushBtn" class="btn btn-secondary btn-sm">Send Practice Reminder</button>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'update_notification_preferences' %}" style="margin-top: 18px;">
+    {% csrf_token %}
+    <div class="pref-grid">
+      <label class="pref-check">
+        <input type="checkbox" name="daily_reminders" {% if notif_pref.daily_reminders %}checked{% endif %} />
+        <span>Daily study streak reminder</span>
+      </label>
+      <label class="pref-check">
+        <input type="checkbox" name="milestone_alerts" {% if notif_pref.milestone_alerts %}checked{% endif %} />
+        <span>Milestone &amp; XP unlock alerts</span>
+      </label>
+      <label class="pref-check">
+        <input type="checkbox" name="leaderboard_alerts" {% if notif_pref.leaderboard_alerts %}checked{% endif %} />
+        <span>Leaderboard rank updates</span>
+      </label>
+      <label class="pref-check">
+        <input type="checkbox" name="personalized_quiz_alerts" {% if notif_pref.personalized_quiz_alerts %}checked{% endif %} />
+        <span>Practice quiz suggestions</span>
+      </label>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+      <label style="font-size: 0.88rem; color: var(--ink-secondary); display: flex; align-items: center; gap: 8px;">
+        Daily Reminder Time:
+        <select name="reminder_hour_utc" class="select-input" style="min-height: 36px; padding: 4px 10px;">
+          <option value="8" {% if notif_pref.reminder_hour_utc == 8 %}selected{% endif %}>Morning (8:00 AM)</option>
+          <option value="12" {% if notif_pref.reminder_hour_utc == 12 %}selected{% endif %}>Midday (12:00 PM)</option>
+          <option value="14" {% if notif_pref.reminder_hour_utc == 14 %}selected{% endif %}>Afternoon (2:00 PM)</option>
+          <option value="18" {% if notif_pref.reminder_hour_utc == 18 %}selected{% endif %}>Evening (6:00 PM)</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-secondary btn-sm">Save Preferences</button>
+    </div>
+  </form>
+
+  <hr class="divider-line" style="margin: 24px 0 18px;" />
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; flex-wrap: wrap;">
+    <h3 style="font-size: 1.05rem;">Recent Alerts</h3>
+    {% if notifications %}
+    <form method="post" action="{% url 'mark_all_notifications_read' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div id="engagementInbox" class="notif-list" data-testid="engagement-inbox">
+    {% for n in notifications %}
+    <div class="notif-item {% if not n.is_read %}is-unread{% endif %}">
+      <div style="flex: 1;">
+        <div class="meta-line" style="margin-bottom: 2px;">
+          <strong>{{ n.title }}</strong>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>{{ n.get_kind_display }}</span>
+          {% if not n.is_read %}
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="status-text-ok">New</span>
+          {% endif %}
+        </div>
+        <p style="margin: 2px 0 6px; font-size: 0.86rem; color: var(--ink-secondary);">{{ n.body }}</p>
+        <div class="meta-line">
+          <span class="tabular">{{ n.created_at|date:"M d, Y" }}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <a href="{{ n.action_url }}" style="color: var(--accent); font-weight: 600;">Open &rarr;</a>
+        </div>
+      </div>
+      {% if not n.is_read %}
+      <form method="post" action="{% url 'mark_notification_read' n.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+      </form>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p style="font-size: 0.88rem; color: var(--ink-muted); margin: 0;">No alerts yet. Use "Send Practice Reminder" above to try one out.</p>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="auth-grid" aria-label="Account creation and sign in">
+  <!-- Left Column: Sign In / Create Account -->
+  <div class="surface-card">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;">
+      <h2 style="font-size: 1.25rem;">
+        {% if active_tab == 'register' %}Create Your Account{% else %}Sign In{% endif %}
+      </h2>
+      <div class="segmented-bar" role="tablist" aria-label="Account mode">
+        <a href="{% url 'account' %}?tab=signin{% if next_url and next_url != '/dashboard/' %}&next={{ next_url|urlencode }}{% endif %}" class="seg-btn {% if active_tab == 'signin' %}is-active{% endif %}">Sign In</a>
+        <a href="{% url 'account' %}?tab=register{% if next_url and next_url != '/dashboard/' %}&next={{ next_url|urlencode }}{% endif %}" class="seg-btn {% if active_tab == 'register' %}is-active{% endif %}">Create Account</a>
+      </div>
+    </div>
+
+    {% if active_tab == 'register' %}
+    <form id="firestoreRegisterForm" class="auth-form">
+      {% csrf_token %}
+      <div class="form-field">
+        <label for="regDisplayName">Display Name</label>
+        <input id="regDisplayName" type="text" class="text-input" placeholder="e.g. Ananya Rao" maxlength="80" required />
+      </div>
+      <div class="form-field">
+        <label for="regCity">City (shown if you join the leaderboard)</label>
+        <input id="regCity" type="text" class="text-input" placeholder="e.g. Mumbai" maxlength="64" value="India" required />
+      </div>
+      <label class="pref-check">
+        <input id="regShowLeaderboard" type="checkbox" checked />
+        <span>Appear on the community leaderboard</span>
+      </label>
+      <label class="pref-check">
+        <input id="regDpdpConsent" type="checkbox" required checked />
+        <span style="font-size: 0.84rem;">I agree to save my learning profile and progress (learners under 18 should have parental consent). Camera video is never recorded or stored.</span>
+      </label>
+      <button type="submit" id="firestoreRegisterBtn" class="btn btn-primary" data-testid="firestore-register-btn">
+        Continue with Google
+      </button>
+    </form>
+    {% else %}
+    <form id="firestoreLoginForm" class="auth-form">
+      {% csrf_token %}
+      <p style="font-size: 0.92rem; color: var(--ink-secondary); margin: 0 0 8px;">
+        Sign in with your Google account to unlock all 48 video lessons, live camera practice, quizzes, and the community leaderboard.
+      </p>
+      <button type="submit" id="firestoreLoginBtn" class="btn btn-primary" data-testid="firestore-login-btn">
+        Sign In with Google
+      </button>
+      <p style="font-size: 0.84rem; color: var(--ink-muted); margin: 8px 0 0;">
+        New to MudraLab? Switch to <a href="{% url 'account' %}?tab=register{% if next_url and next_url != '/dashboard/' %}&next={{ next_url|urlencode }}{% endif %}" style="color: var(--accent); font-weight: 600;">Create Account</a> to choose your display name and city first.
+      </p>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- Right Column: Clear Privacy Summary -->
+  <div class="surface-card surface-card-airy">
+    <h2 class="card-section-title" style="margin-bottom: 6px;">Your Privacy Comes First</h2>
+    <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 0 0 18px;">
+      Personal details stay private while you learn.
+    </p>
+    <div class="privacy-list-flat">
+      <div class="privacy-item-flat">
+        <strong>Your Public Learning Profile</strong>
+        <span>If you join the leaderboard, only your display name, city, streak, and XP are shown—never your email.</span>
+      </div>
+      <div class="privacy-item-flat">
+        <strong>Private Account Details</strong>
+        <span>Your email address is kept strictly private and visible only to you.</span>
+      </div>
+      <div class="privacy-item-flat">
+        <strong>Learn on Any Device</strong>
+        <span>Sign in with Google on your phone or computer to keep your lessons and milestones synced.</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script type="module">
+  import {
+    initFirebaseClient,
+    authenticateWithFirestore,
+    updateFirestoreProfile,
+    signOutFirebase,
+  } from "{% static 'academy/js/firebase_auth.js' %}";
+
+  const nextUrl = "{{ next_url|escapejs }}";
+  const errorBox = document.getElementById("firebaseAuthError");
+  const statusBox = document.getElementById("firebaseAuthStatus");
+
+  function showError(msg) {
+    if (statusBox) statusBox.style.display = "none";
+    if (errorBox) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+  }
+
+  function showStatus(msg) {
+    if (errorBox) errorBox.style.display = "none";
+    if (statusBox) {
+      statusBox.textContent = msg;
+      statusBox.style.display = "block";
+    }
+  }
+
+  function friendlyAuthError(err) {
+    const code = String((err && err.code) || "");
+    const msg = String((err && err.message) || "");
+    if (code === "auth/unauthorized-domain" || msg.includes("unauthorized-domain")) {
+      return "This site address needs to be added under Authorized Domains in your account settings before Google sign-in can open.";
+    }
+    if (code === "auth/operation-not-allowed" || msg.includes("operation-not-allowed")) {
+      return "Google sign-in is not turned on yet for this project. Enable Google under Sign-in methods and try again.";
+    }
+    if (code === "auth/popup-blocked" || msg.includes("popup-blocked")) {
+      return "Your browser blocked the sign-in window. Please allow popups for this site and try again.";
+    }
+    if (code === "auth/popup-closed-by-user") {
+      return "The sign-in window was closed before finishing. Click the button again whenever you are ready.";
+    }
+    if (msg.includes("Missing or insufficient permissions")) {
+      return "Your profile could not be saved yet—please publish the security rules for your database and try signing in again.";
+    }
+    return "Could not complete sign-in. Please allow popups and try again.";
+  }
+
+  initFirebaseClient().catch(() => {
+    showError("Sign-in is temporarily unavailable. Please refresh the page and try again.");
+  });
+
+  const registerForm = document.getElementById("firestoreRegisterForm");
+  if (registerForm) {
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("firestoreRegisterBtn");
+      const displayName = document.getElementById("regDisplayName").value.trim();
+      const city = document.getElementById("regCity").value.trim() || "India";
+      const showOnLeaderboard = document.getElementById("regShowLeaderboard").checked;
+      const dpdpConsentAccepted = document.getElementById("regDpdpConsent").checked;
+
+      if (!displayName) {
+        showError("Please enter a display name before creating your account.");
+        return;
+      }
+
+      btn.disabled = true;
+      showStatus("Opening Google sign-in to create your account...");
+      try {
+        const res = await authenticateWithFirestore({
+          mode: "register",
+          displayName,
+          city,
+          showOnLeaderboard,
+          dpdpConsentAccepted,
+          next: nextUrl,
+        });
+        window.location.href = (res && res.redirect) || "/dashboard/";
+      } catch (err) {
+        showError(friendlyAuthError(err));
+        btn.disabled = false;
+      }
+    });
+  }
+
+  const loginForm = document.getElementById("firestoreLoginForm");
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("firestoreLoginBtn");
+      btn.disabled = true;
+      showStatus("Signing you in with Google...");
+      try {
+        const res = await authenticateWithFirestore({ mode: "signin", next: nextUrl });
+        window.location.href = (res && res.redirect) || "/dashboard/";
+      } catch (err) {
+        showError(friendlyAuthError(err));
+        btn.disabled = false;
+      }
+    });
+  }
+
+  const profileForm = document.getElementById("profileUpdateForm");
+  if (profileForm) {
+    profileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+      try {
+        await updateFirestoreProfile({
+          displayName: document.getElementById("editDisplayName").value,
+          city: document.getElementById("editCity").value,
+          showOnLeaderboard: document.getElementById("editShowLeaderboard").checked,
+        });
+      } catch (_) {
+        // Still persist to Django session profile if popup session expired
+      }
+      profileForm.submit();
+    });
+  }
+
+  const logoutForm = document.getElementById("logoutForm");
+  if (logoutForm) {
+    logoutForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await signOutFirebase();
+      logoutForm.submit();
+    });
+  }
+</script>
+{% if request.user.is_authenticated %}
+<script>
+  (function () {
+    function getCsrfToken() {
+      var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+      if (match) return decodeURIComponent(match[1]);
+      var input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+      return input ? input.value : "";
+    }
+
+    var enableBtn = document.getElementById("enablePushBtn");
+    var testBtn = document.getElementById("sendTestPushBtn");
+    var statusEl = document.getElementById("pushStatusText");
+    var inbox = document.getElementById("engagementInbox");
+
+    if (enableBtn) {
+      enableBtn.addEventListener("click", function () {
+        var registerServer = function (label) {
+          var endpoint = "https://push.mudralab.edu/web/" + encodeURIComponent(window.location.host) + "/" + Date.now();
+          fetch("/api/notifications/subscribe/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({ endpoint: endpoint, browser_label: label }),
+          })
+            .then(function (r) { return r.json(); })
+            .then(function () {
+              statusEl.textContent = "Practice reminders enabled (" + label + ")";
+            });
+        };
+
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("/sw.js").catch(function () {});
+        }
+
+        if ("Notification" in window) {
+          Notification.requestPermission().then(function (perm) {
+            if (perm === "granted") {
+              registerServer("Browser Push");
+            } else {
+              statusEl.textContent = "Browser notifications paused — in-site alerts remain active.";
+            }
+          });
+        } else {
+          registerServer("Web Alerts");
+        }
+      });
+    }
+
+    if (testBtn) {
+      testBtn.addEventListener("click", function () {
+        testBtn.disabled = true;
+        fetch("/api/notifications/test/", {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() },
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data.error) {
+              statusEl.textContent = data.error;
+              return;
+            }
+            if ("Notification" in window && Notification.permission === "granted") {
+              try {
+                new Notification(data.title, { body: data.body });
+              } catch (e) {}
+            }
+            statusEl.textContent = "Practice reminder sent and saved to your alerts.";
+            var item = document.createElement("div");
+            item.className = "notif-item is-unread";
+
+            var bodyWrap = document.createElement("div");
+            bodyWrap.style.flex = "1";
+
+            var titleLine = document.createElement("div");
+            titleLine.className = "meta-line";
+            var strong = document.createElement("strong");
+            strong.textContent = data.title;
+            var sep = document.createElement("span");
+            sep.className = "meta-sep";
+            sep.textContent = "·";
+            var tag = document.createElement("span");
+            tag.className = "status-text-ok";
+            tag.textContent = "New";
+            titleLine.appendChild(strong);
+            titleLine.appendChild(sep);
+            titleLine.appendChild(tag);
+
+            var p = document.createElement("p");
+            p.style.margin = "4px 0 6px";
+            p.style.fontSize = "0.86rem";
+            p.style.color = "var(--ink-secondary)";
+            p.textContent = data.body;
+
+            var meta = document.createElement("div");
+            meta.className = "meta-line";
+            var ts = document.createElement("span");
+            ts.className = "tabular";
+            ts.textContent = data.created_at;
+            meta.appendChild(ts);
+
+            bodyWrap.appendChild(titleLine);
+            bodyWrap.appendChild(p);
+            bodyWrap.appendChild(meta);
+            item.appendChild(bodyWrap);
+
+            if (inbox) {
+              inbox.insertBefore(item, inbox.firstChild);
+            }
+          })
+          .finally(function () {
+            testBtn.disabled = false;
+          });
+      });
+    }
+  })();
+</script>
+{% endif %}
+{% endblock %}

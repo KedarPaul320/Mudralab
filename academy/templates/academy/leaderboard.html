@@ -1,0 +1,110 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Community Leaderboard — MudraLab ISL Academy{% endblock %}
+
+{% block content %}
+<div class="section-header" style="margin-bottom: 24px;">
+  <div>
+    <div class="kicker">Gamified Indian Sign Language Learning</div>
+    <h1 class="page-title">ISL Community Leaderboard</h1>
+    <p class="lead">Earn XP by finishing video lessons (+50 XP), practicing signs live with your camera (+15 XP), acing quizzes (+20 XP per answer), and unlocking milestones (+100–400 XP).</p>
+  </div>
+  <div class="control-group">
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">View My Milestones</a>
+    {% else %}
+      <a href="{% url 'account' %}" class="btn btn-primary">Sign In to Join Leaderboard</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if profile and current_rank %}
+<section class="kpi-strip" style="margin-top: 0; margin-bottom: 24px;" aria-label="Your current leaderboard standing">
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">#{{ current_rank }}</div>
+    <div class="kpi-label">Your Current Rank (of {{ total_learners }})</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">{{ profile.xp_points }} XP</div>
+    <div class="kpi-label">Your Total XP</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">{{ profile.lessons_completed_count }}/{{ total_lessons }}</div>
+    <div class="kpi-label">Signs Mastered</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-value tabular">{{ profile.current_streak }} day{% if profile.current_streak != 1 %}s{% endif %}</div>
+    <div class="kpi-label">Active Daily Streak</div>
+  </div>
+</section>
+{% endif %}
+
+<div class="filter-toolbar">
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+    <div class="segmented-bar" role="navigation" aria-label="Leaderboard timeframe">
+      <a href="{% url 'leaderboard' %}?sort={{ sort_by }}&timeframe=all" class="seg-btn {% if timeframe == 'all' %}is-active{% endif %}">All-Time</a>
+      <a href="{% url 'leaderboard' %}?sort={{ sort_by }}&timeframe=weekly" class="seg-btn {% if timeframe == 'weekly' %}is-active{% endif %}">This Week</a>
+    </div>
+    <div class="segmented-bar" role="navigation" aria-label="Sort leaderboard by metric">
+      <a href="{% url 'leaderboard' %}?sort=xp&timeframe={{ timeframe }}" class="seg-btn {% if sort_by == 'xp' %}is-active{% endif %}">Overall XP</a>
+      <a href="{% url 'leaderboard' %}?sort=lessons&timeframe={{ timeframe }}" class="seg-btn {% if sort_by == 'lessons' %}is-active{% endif %}">Lessons Mastered</a>
+      <a href="{% url 'leaderboard' %}?sort=quiz&timeframe={{ timeframe }}" class="seg-btn {% if sort_by == 'quiz' %}is-active{% endif %}">Quiz Accuracy</a>
+      <a href="{% url 'leaderboard' %}?sort=streak&timeframe={{ timeframe }}" class="seg-btn {% if sort_by == 'streak' %}is-active{% endif %}">Current Streak</a>
+    </div>
+  </div>
+  <div class="meta-line">
+    <span class="tabular">{{ total_learners }} opted-in learners</span>
+    <span class="meta-sep" aria-hidden="true">·</span>
+    <span>{% if timeframe == 'weekly' %}Last 7 days XP{% else %}All-time standings{% endif %}</span>
+  </div>
+</div>
+
+{% if rows %}
+<div class="data-table-wrap" data-testid="leaderboard-table">
+  <table class="data-table" aria-label="Indian Sign Language learner rankings">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Learner</th>
+        <th>Location</th>
+        <th>Signs Mastered</th>
+        <th>Verified Signs</th>
+        <th>Avg Quiz</th>
+        <th>Streak</th>
+        <th style="text-align: right;">Total XP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="{% if row.is_current_user %}is-highlighted-row{% endif %}">
+        <td class="tabular"><strong>#{{ row.rank }}</strong></td>
+        <td>
+          <strong>{{ row.display_name }}</strong>
+          {% if row.is_current_user %}
+            <span class="status-text-ok" style="margin-left: 6px; font-size: 0.82rem;">You</span>
+          {% endif %}
+        </td>
+        <td style="color: var(--ink-secondary);">{{ row.city }}</td>
+        <td class="tabular">{{ row.lessons_completed }} / {{ total_lessons }}</td>
+        <td class="tabular">{{ row.verified_signs }}</td>
+        <td class="tabular">{{ row.avg_quiz_accuracy|floatformat:1 }}%</td>
+        <td class="tabular">{{ row.current_streak }}d</td>
+        <td class="tabular" style="text-align: right;"><strong>{{ row.xp_fmt }} XP</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="surface-card empty-state-box" data-testid="leaderboard-empty">
+  <h2 style="font-size: 1.2rem; margin-bottom: 8px;">No learners on the leaderboard yet</h2>
+  <p style="color: var(--ink-secondary); max-width: 48ch; margin: 0 auto 18px;">
+    Complete a lesson or turn on leaderboard visibility in your Account settings to claim the #1 spot.
+  </p>
+  <div class="control-group" style="justify-content: center;">
+    <a href="{% url 'lesson_list' %}" class="btn btn-primary btn-sm">Start a Lesson</a>
+    <a href="{% url 'account' %}" class="btn btn-secondary btn-sm">Leaderboard Visibility</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

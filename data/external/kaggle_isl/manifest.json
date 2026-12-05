@@ -1,0 +1,950 @@
+{
+  "dataset_handle": "prathumarikeri/indian-sign-language-isl + prekshapalva/indian-sign-language",
+  "dataset_handles": [
+    "prathumarikeri/indian-sign-language-isl",
+    "prekshapalva/indian-sign-language"
+  ],
+  "dataset_title": "Combined Indian Sign Language (ISL) Real Photo Dataset",
+  "total_classes": 35,
+  "total_original_images": 96257,
+  "total_curated_samples": 560,
+  "samples_per_class": 16,
+  "classes": {
+    "1": {
+      "code": "1",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "1/sample_01.jpg",
+        "1/sample_02.jpg",
+        "1/sample_03.jpg",
+        "1/sample_04.jpg",
+        "1/sample_05.jpg",
+        "1/sample_06.jpg",
+        "1/sample_07.jpg",
+        "1/sample_08.jpg",
+        "1/sample_09.jpg",
+        "1/sample_10.jpg",
+        "1/sample_11.jpg",
+        "1/sample_12.jpg",
+        "1/sample_13.jpg",
+        "1/sample_14.jpg",
+        "1/sample_15.jpg",
+        "1/sample_16.jpg"
+      ]
+    },
+    "2": {
+      "code": "2",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "2/sample_01.jpg",
+        "2/sample_02.jpg",
+        "2/sample_03.jpg",
+        "2/sample_04.jpg",
+        "2/sample_05.jpg",
+        "2/sample_06.jpg",
+        "2/sample_07.jpg",
+        "2/sample_08.jpg",
+        "2/sample_09.jpg",
+        "2/sample_10.jpg",
+        "2/sample_11.jpg",
+        "2/sample_12.jpg",
+        "2/sample_13.jpg",
+        "2/sample_14.jpg",
+        "2/sample_15.jpg",
+        "2/sample_16.jpg"
+      ]
+    },
+    "3": {
+      "code": "3",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "3/sample_01.jpg",
+        "3/sample_02.jpg",
+        "3/sample_03.jpg",
+        "3/sample_04.jpg",
+        "3/sample_05.jpg",
+        "3/sample_06.jpg",
+        "3/sample_07.jpg",
+        "3/sample_08.jpg",
+        "3/sample_09.jpg",
+        "3/sample_10.jpg",
+        "3/sample_11.jpg",
+        "3/sample_12.jpg",
+        "3/sample_13.jpg",
+        "3/sample_14.jpg",
+        "3/sample_15.jpg",
+        "3/sample_16.jpg"
+      ]
+    },
+    "4": {
+      "code": "4",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "4/sample_01.jpg",
+        "4/sample_02.jpg",
+        "4/sample_03.jpg",
+        "4/sample_04.jpg",
+        "4/sample_05.jpg",
+        "4/sample_06.jpg",
+        "4/sample_07.jpg",
+        "4/sample_08.jpg",
+        "4/sample_09.jpg",
+        "4/sample_10.jpg",
+        "4/sample_11.jpg",
+        "4/sample_12.jpg",
+        "4/sample_13.jpg",
+        "4/sample_14.jpg",
+        "4/sample_15.jpg",
+        "4/sample_16.jpg"
+      ]
+    },
+    "5": {
+      "code": "5",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "5/sample_01.jpg",
+        "5/sample_02.jpg",
+        "5/sample_03.jpg",
+        "5/sample_04.jpg",
+        "5/sample_05.jpg",
+        "5/sample_06.jpg",
+        "5/sample_07.jpg",
+        "5/sample_08.jpg",
+        "5/sample_09.jpg",
+        "5/sample_10.jpg",
+        "5/sample_11.jpg",
+        "5/sample_12.jpg",
+        "5/sample_13.jpg",
+        "5/sample_14.jpg",
+        "5/sample_15.jpg",
+        "5/sample_16.jpg"
+      ]
+    },
+    "6": {
+      "code": "6",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "6/sample_01.jpg",
+        "6/sample_02.jpg",
+        "6/sample_03.jpg",
+        "6/sample_04.jpg",
+        "6/sample_05.jpg",
+        "6/sample_06.jpg",
+        "6/sample_07.jpg",
+        "6/sample_08.jpg",
+        "6/sample_09.jpg",
+        "6/sample_10.jpg",
+        "6/sample_11.jpg",
+        "6/sample_12.jpg",
+        "6/sample_13.jpg",
+        "6/sample_14.jpg",
+        "6/sample_15.jpg",
+        "6/sample_16.jpg"
+      ]
+    },
+    "7": {
+      "code": "7",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "7/sample_01.jpg",
+        "7/sample_02.jpg",
+        "7/sample_03.jpg",
+        "7/sample_04.jpg",
+        "7/sample_05.jpg",
+        "7/sample_06.jpg",
+        "7/sample_07.jpg",
+        "7/sample_08.jpg",
+        "7/sample_09.jpg",
+        "7/sample_10.jpg",
+        "7/sample_11.jpg",
+        "7/sample_12.jpg",
+        "7/sample_13.jpg",
+        "7/sample_14.jpg",
+        "7/sample_15.jpg",
+        "7/sample_16.jpg"
+      ]
+    },
+    "8": {
+      "code": "8",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "8/sample_01.jpg",
+        "8/sample_02.jpg",
+        "8/sample_03.jpg",
+        "8/sample_04.jpg",
+        "8/sample_05.jpg",
+        "8/sample_06.jpg",
+        "8/sample_07.jpg",
+        "8/sample_08.jpg",
+        "8/sample_09.jpg",
+        "8/sample_10.jpg",
+        "8/sample_11.jpg",
+        "8/sample_12.jpg",
+        "8/sample_13.jpg",
+        "8/sample_14.jpg",
+        "8/sample_15.jpg",
+        "8/sample_16.jpg"
+      ]
+    },
+    "9": {
+      "code": "9",
+      "category": "number",
+      "total_dataset_images": 1200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl"
+      ],
+      "samples": [
+        "9/sample_01.jpg",
+        "9/sample_02.jpg",
+        "9/sample_03.jpg",
+        "9/sample_04.jpg",
+        "9/sample_05.jpg",
+        "9/sample_06.jpg",
+        "9/sample_07.jpg",
+        "9/sample_08.jpg",
+        "9/sample_09.jpg",
+        "9/sample_10.jpg",
+        "9/sample_11.jpg",
+        "9/sample_12.jpg",
+        "9/sample_13.jpg",
+        "9/sample_14.jpg",
+        "9/sample_15.jpg",
+        "9/sample_16.jpg"
+      ]
+    },
+    "A": {
+      "code": "A",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "A/sample_01.jpg",
+        "A/sample_02.jpg",
+        "A/sample_03.jpg",
+        "A/sample_04.jpg",
+        "A/sample_05.jpg",
+        "A/sample_06.jpg",
+        "A/sample_07.jpg",
+        "A/sample_08.jpg",
+        "A/sample_09.jpg",
+        "A/sample_10.jpg",
+        "A/sample_11.jpg",
+        "A/sample_12.jpg",
+        "A/sample_13.jpg",
+        "A/sample_14.jpg",
+        "A/sample_15.jpg",
+        "A/sample_16.jpg"
+      ]
+    },
+    "B": {
+      "code": "B",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "B/sample_01.jpg",
+        "B/sample_02.jpg",
+        "B/sample_03.jpg",
+        "B/sample_04.jpg",
+        "B/sample_05.jpg",
+        "B/sample_06.jpg",
+        "B/sample_07.jpg",
+        "B/sample_08.jpg",
+        "B/sample_09.jpg",
+        "B/sample_10.jpg",
+        "B/sample_11.jpg",
+        "B/sample_12.jpg",
+        "B/sample_13.jpg",
+        "B/sample_14.jpg",
+        "B/sample_15.jpg",
+        "B/sample_16.jpg"
+      ]
+    },
+    "C": {
+      "code": "C",
+      "category": "alphabet",
+      "total_dataset_images": 3447,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "C/sample_01.jpg",
+        "C/sample_02.jpg",
+        "C/sample_03.jpg",
+        "C/sample_04.jpg",
+        "C/sample_05.jpg",
+        "C/sample_06.jpg",
+        "C/sample_07.jpg",
+        "C/sample_08.jpg",
+        "C/sample_09.jpg",
+        "C/sample_10.jpg",
+        "C/sample_11.jpg",
+        "C/sample_12.jpg",
+        "C/sample_13.jpg",
+        "C/sample_14.jpg",
+        "C/sample_15.jpg",
+        "C/sample_16.jpg"
+      ]
+    },
+    "D": {
+      "code": "D",
+      "category": "alphabet",
+      "total_dataset_images": 3201,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "D/sample_01.jpg",
+        "D/sample_02.jpg",
+        "D/sample_03.jpg",
+        "D/sample_04.jpg",
+        "D/sample_05.jpg",
+        "D/sample_06.jpg",
+        "D/sample_07.jpg",
+        "D/sample_08.jpg",
+        "D/sample_09.jpg",
+        "D/sample_10.jpg",
+        "D/sample_11.jpg",
+        "D/sample_12.jpg",
+        "D/sample_13.jpg",
+        "D/sample_14.jpg",
+        "D/sample_15.jpg",
+        "D/sample_16.jpg"
+      ]
+    },
+    "E": {
+      "code": "E",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "E/sample_01.jpg",
+        "E/sample_02.jpg",
+        "E/sample_03.jpg",
+        "E/sample_04.jpg",
+        "E/sample_05.jpg",
+        "E/sample_06.jpg",
+        "E/sample_07.jpg",
+        "E/sample_08.jpg",
+        "E/sample_09.jpg",
+        "E/sample_10.jpg",
+        "E/sample_11.jpg",
+        "E/sample_12.jpg",
+        "E/sample_13.jpg",
+        "E/sample_14.jpg",
+        "E/sample_15.jpg",
+        "E/sample_16.jpg"
+      ]
+    },
+    "F": {
+      "code": "F",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "F/sample_01.jpg",
+        "F/sample_02.jpg",
+        "F/sample_03.jpg",
+        "F/sample_04.jpg",
+        "F/sample_05.jpg",
+        "F/sample_06.jpg",
+        "F/sample_07.jpg",
+        "F/sample_08.jpg",
+        "F/sample_09.jpg",
+        "F/sample_10.jpg",
+        "F/sample_11.jpg",
+        "F/sample_12.jpg",
+        "F/sample_13.jpg",
+        "F/sample_14.jpg",
+        "F/sample_15.jpg",
+        "F/sample_16.jpg"
+      ]
+    },
+    "G": {
+      "code": "G",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "G/sample_01.jpg",
+        "G/sample_02.jpg",
+        "G/sample_03.jpg",
+        "G/sample_04.jpg",
+        "G/sample_05.jpg",
+        "G/sample_06.jpg",
+        "G/sample_07.jpg",
+        "G/sample_08.jpg",
+        "G/sample_09.jpg",
+        "G/sample_10.jpg",
+        "G/sample_11.jpg",
+        "G/sample_12.jpg",
+        "G/sample_13.jpg",
+        "G/sample_14.jpg",
+        "G/sample_15.jpg",
+        "G/sample_16.jpg"
+      ]
+    },
+    "H": {
+      "code": "H",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "H/sample_01.jpg",
+        "H/sample_02.jpg",
+        "H/sample_03.jpg",
+        "H/sample_04.jpg",
+        "H/sample_05.jpg",
+        "H/sample_06.jpg",
+        "H/sample_07.jpg",
+        "H/sample_08.jpg",
+        "H/sample_09.jpg",
+        "H/sample_10.jpg",
+        "H/sample_11.jpg",
+        "H/sample_12.jpg",
+        "H/sample_13.jpg",
+        "H/sample_14.jpg",
+        "H/sample_15.jpg",
+        "H/sample_16.jpg"
+      ]
+    },
+    "I": {
+      "code": "I",
+      "category": "alphabet",
+      "total_dataset_images": 3379,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "I/sample_01.jpg",
+        "I/sample_02.jpg",
+        "I/sample_03.jpg",
+        "I/sample_04.jpg",
+        "I/sample_05.jpg",
+        "I/sample_06.jpg",
+        "I/sample_07.jpg",
+        "I/sample_08.jpg",
+        "I/sample_09.jpg",
+        "I/sample_10.jpg",
+        "I/sample_11.jpg",
+        "I/sample_12.jpg",
+        "I/sample_13.jpg",
+        "I/sample_14.jpg",
+        "I/sample_15.jpg",
+        "I/sample_16.jpg"
+      ]
+    },
+    "J": {
+      "code": "J",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "J/sample_01.jpg",
+        "J/sample_02.jpg",
+        "J/sample_03.jpg",
+        "J/sample_04.jpg",
+        "J/sample_05.jpg",
+        "J/sample_06.jpg",
+        "J/sample_07.jpg",
+        "J/sample_08.jpg",
+        "J/sample_09.jpg",
+        "J/sample_10.jpg",
+        "J/sample_11.jpg",
+        "J/sample_12.jpg",
+        "J/sample_13.jpg",
+        "J/sample_14.jpg",
+        "J/sample_15.jpg",
+        "J/sample_16.jpg"
+      ]
+    },
+    "K": {
+      "code": "K",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "K/sample_01.jpg",
+        "K/sample_02.jpg",
+        "K/sample_03.jpg",
+        "K/sample_04.jpg",
+        "K/sample_05.jpg",
+        "K/sample_06.jpg",
+        "K/sample_07.jpg",
+        "K/sample_08.jpg",
+        "K/sample_09.jpg",
+        "K/sample_10.jpg",
+        "K/sample_11.jpg",
+        "K/sample_12.jpg",
+        "K/sample_13.jpg",
+        "K/sample_14.jpg",
+        "K/sample_15.jpg",
+        "K/sample_16.jpg"
+      ]
+    },
+    "L": {
+      "code": "L",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "L/sample_01.jpg",
+        "L/sample_02.jpg",
+        "L/sample_03.jpg",
+        "L/sample_04.jpg",
+        "L/sample_05.jpg",
+        "L/sample_06.jpg",
+        "L/sample_07.jpg",
+        "L/sample_08.jpg",
+        "L/sample_09.jpg",
+        "L/sample_10.jpg",
+        "L/sample_11.jpg",
+        "L/sample_12.jpg",
+        "L/sample_13.jpg",
+        "L/sample_14.jpg",
+        "L/sample_15.jpg",
+        "L/sample_16.jpg"
+      ]
+    },
+    "M": {
+      "code": "M",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "M/sample_01.jpg",
+        "M/sample_02.jpg",
+        "M/sample_03.jpg",
+        "M/sample_04.jpg",
+        "M/sample_05.jpg",
+        "M/sample_06.jpg",
+        "M/sample_07.jpg",
+        "M/sample_08.jpg",
+        "M/sample_09.jpg",
+        "M/sample_10.jpg",
+        "M/sample_11.jpg",
+        "M/sample_12.jpg",
+        "M/sample_13.jpg",
+        "M/sample_14.jpg",
+        "M/sample_15.jpg",
+        "M/sample_16.jpg"
+      ]
+    },
+    "N": {
+      "code": "N",
+      "category": "alphabet",
+      "total_dataset_images": 3349,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "N/sample_01.jpg",
+        "N/sample_02.jpg",
+        "N/sample_03.jpg",
+        "N/sample_04.jpg",
+        "N/sample_05.jpg",
+        "N/sample_06.jpg",
+        "N/sample_07.jpg",
+        "N/sample_08.jpg",
+        "N/sample_09.jpg",
+        "N/sample_10.jpg",
+        "N/sample_11.jpg",
+        "N/sample_12.jpg",
+        "N/sample_13.jpg",
+        "N/sample_14.jpg",
+        "N/sample_15.jpg",
+        "N/sample_16.jpg"
+      ]
+    },
+    "O": {
+      "code": "O",
+      "category": "alphabet",
+      "total_dataset_images": 3567,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "O/sample_01.jpg",
+        "O/sample_02.jpg",
+        "O/sample_03.jpg",
+        "O/sample_04.jpg",
+        "O/sample_05.jpg",
+        "O/sample_06.jpg",
+        "O/sample_07.jpg",
+        "O/sample_08.jpg",
+        "O/sample_09.jpg",
+        "O/sample_10.jpg",
+        "O/sample_11.jpg",
+        "O/sample_12.jpg",
+        "O/sample_13.jpg",
+        "O/sample_14.jpg",
+        "O/sample_15.jpg",
+        "O/sample_16.jpg"
+      ]
+    },
+    "P": {
+      "code": "P",
+      "category": "alphabet",
+      "total_dataset_images": 3248,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "P/sample_01.jpg",
+        "P/sample_02.jpg",
+        "P/sample_03.jpg",
+        "P/sample_04.jpg",
+        "P/sample_05.jpg",
+        "P/sample_06.jpg",
+        "P/sample_07.jpg",
+        "P/sample_08.jpg",
+        "P/sample_09.jpg",
+        "P/sample_10.jpg",
+        "P/sample_11.jpg",
+        "P/sample_12.jpg",
+        "P/sample_13.jpg",
+        "P/sample_14.jpg",
+        "P/sample_15.jpg",
+        "P/sample_16.jpg"
+      ]
+    },
+    "Q": {
+      "code": "Q",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "Q/sample_01.jpg",
+        "Q/sample_02.jpg",
+        "Q/sample_03.jpg",
+        "Q/sample_04.jpg",
+        "Q/sample_05.jpg",
+        "Q/sample_06.jpg",
+        "Q/sample_07.jpg",
+        "Q/sample_08.jpg",
+        "Q/sample_09.jpg",
+        "Q/sample_10.jpg",
+        "Q/sample_11.jpg",
+        "Q/sample_12.jpg",
+        "Q/sample_13.jpg",
+        "Q/sample_14.jpg",
+        "Q/sample_15.jpg",
+        "Q/sample_16.jpg"
+      ]
+    },
+    "R": {
+      "code": "R",
+      "category": "alphabet",
+      "total_dataset_images": 3339,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "R/sample_01.jpg",
+        "R/sample_02.jpg",
+        "R/sample_03.jpg",
+        "R/sample_04.jpg",
+        "R/sample_05.jpg",
+        "R/sample_06.jpg",
+        "R/sample_07.jpg",
+        "R/sample_08.jpg",
+        "R/sample_09.jpg",
+        "R/sample_10.jpg",
+        "R/sample_11.jpg",
+        "R/sample_12.jpg",
+        "R/sample_13.jpg",
+        "R/sample_14.jpg",
+        "R/sample_15.jpg",
+        "R/sample_16.jpg"
+      ]
+    },
+    "S": {
+      "code": "S",
+      "category": "alphabet",
+      "total_dataset_images": 3799,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "S/sample_01.jpg",
+        "S/sample_02.jpg",
+        "S/sample_03.jpg",
+        "S/sample_04.jpg",
+        "S/sample_05.jpg",
+        "S/sample_06.jpg",
+        "S/sample_07.jpg",
+        "S/sample_08.jpg",
+        "S/sample_09.jpg",
+        "S/sample_10.jpg",
+        "S/sample_11.jpg",
+        "S/sample_12.jpg",
+        "S/sample_13.jpg",
+        "S/sample_14.jpg",
+        "S/sample_15.jpg",
+        "S/sample_16.jpg"
+      ]
+    },
+    "T": {
+      "code": "T",
+      "category": "alphabet",
+      "total_dataset_images": 3375,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "T/sample_01.jpg",
+        "T/sample_02.jpg",
+        "T/sample_03.jpg",
+        "T/sample_04.jpg",
+        "T/sample_05.jpg",
+        "T/sample_06.jpg",
+        "T/sample_07.jpg",
+        "T/sample_08.jpg",
+        "T/sample_09.jpg",
+        "T/sample_10.jpg",
+        "T/sample_11.jpg",
+        "T/sample_12.jpg",
+        "T/sample_13.jpg",
+        "T/sample_14.jpg",
+        "T/sample_15.jpg",
+        "T/sample_16.jpg"
+      ]
+    },
+    "U": {
+      "code": "U",
+      "category": "alphabet",
+      "total_dataset_images": 3200,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "U/sample_01.jpg",
+        "U/sample_02.jpg",
+        "U/sample_03.jpg",
+        "U/sample_04.jpg",
+        "U/sample_05.jpg",
+        "U/sample_06.jpg",
+        "U/sample_07.jpg",
+        "U/sample_08.jpg",
+        "U/sample_09.jpg",
+        "U/sample_10.jpg",
+        "U/sample_11.jpg",
+        "U/sample_12.jpg",
+        "U/sample_13.jpg",
+        "U/sample_14.jpg",
+        "U/sample_15.jpg",
+        "U/sample_16.jpg"
+      ]
+    },
+    "V": {
+      "code": "V",
+      "category": "alphabet",
+      "total_dataset_images": 3290,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "V/sample_01.jpg",
+        "V/sample_02.jpg",
+        "V/sample_03.jpg",
+        "V/sample_04.jpg",
+        "V/sample_05.jpg",
+        "V/sample_06.jpg",
+        "V/sample_07.jpg",
+        "V/sample_08.jpg",
+        "V/sample_09.jpg",
+        "V/sample_10.jpg",
+        "V/sample_11.jpg",
+        "V/sample_12.jpg",
+        "V/sample_13.jpg",
+        "V/sample_14.jpg",
+        "V/sample_15.jpg",
+        "V/sample_16.jpg"
+      ]
+    },
+    "W": {
+      "code": "W",
+      "category": "alphabet",
+      "total_dataset_images": 3035,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "W/sample_01.jpg",
+        "W/sample_02.jpg",
+        "W/sample_03.jpg",
+        "W/sample_04.jpg",
+        "W/sample_05.jpg",
+        "W/sample_06.jpg",
+        "W/sample_07.jpg",
+        "W/sample_08.jpg",
+        "W/sample_09.jpg",
+        "W/sample_10.jpg",
+        "W/sample_11.jpg",
+        "W/sample_12.jpg",
+        "W/sample_13.jpg",
+        "W/sample_14.jpg",
+        "W/sample_15.jpg",
+        "W/sample_16.jpg"
+      ]
+    },
+    "X": {
+      "code": "X",
+      "category": "alphabet",
+      "total_dataset_images": 3397,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "X/sample_01.jpg",
+        "X/sample_02.jpg",
+        "X/sample_03.jpg",
+        "X/sample_04.jpg",
+        "X/sample_05.jpg",
+        "X/sample_06.jpg",
+        "X/sample_07.jpg",
+        "X/sample_08.jpg",
+        "X/sample_09.jpg",
+        "X/sample_10.jpg",
+        "X/sample_11.jpg",
+        "X/sample_12.jpg",
+        "X/sample_13.jpg",
+        "X/sample_14.jpg",
+        "X/sample_15.jpg",
+        "X/sample_16.jpg"
+      ]
+    },
+    "Y": {
+      "code": "Y",
+      "category": "alphabet",
+      "total_dataset_images": 3277,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "Y/sample_01.jpg",
+        "Y/sample_02.jpg",
+        "Y/sample_03.jpg",
+        "Y/sample_04.jpg",
+        "Y/sample_05.jpg",
+        "Y/sample_06.jpg",
+        "Y/sample_07.jpg",
+        "Y/sample_08.jpg",
+        "Y/sample_09.jpg",
+        "Y/sample_10.jpg",
+        "Y/sample_11.jpg",
+        "Y/sample_12.jpg",
+        "Y/sample_13.jpg",
+        "Y/sample_14.jpg",
+        "Y/sample_15.jpg",
+        "Y/sample_16.jpg"
+      ]
+    },
+    "Z": {
+      "code": "Z",
+      "category": "alphabet",
+      "total_dataset_images": 3354,
+      "sources": [
+        "prathumarikeri/indian-sign-language-isl",
+        "prekshapalva/indian-sign-language"
+      ],
+      "samples": [
+        "Z/sample_01.jpg",
+        "Z/sample_02.jpg",
+        "Z/sample_03.jpg",
+        "Z/sample_04.jpg",
+        "Z/sample_05.jpg",
+        "Z/sample_06.jpg",
+        "Z/sample_07.jpg",
+        "Z/sample_08.jpg",
+        "Z/sample_09.jpg",
+        "Z/sample_10.jpg",
+        "Z/sample_11.jpg",
+        "Z/sample_12.jpg",
+        "Z/sample_13.jpg",
+        "Z/sample_14.jpg",
+        "Z/sample_15.jpg",
+        "Z/sample_16.jpg"
+      ]
+    }
+  }
+}

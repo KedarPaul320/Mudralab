@@ -1,0 +1,132 @@
+<div
+  id="{{ component_id|default:'webrtcCameraComponent' }}"
+  class="webrtc-camera-component {% if variant == 'lesson' %}is-lesson-variant{% endif %}"
+  data-webrtc-camera
+  data-target-slug="{{ target_slug|default:'' }}"
+  data-target-label="{{ target_label|default:'' }}"
+  data-pass-threshold="{{ pass_threshold|default:85 }}"
+  data-variant="{{ variant|default:'studio' }}"
+  data-testid="webrtc-camera-component"
+>
+  <!-- Device Switcher, Mirror Toggle & Quiet Stream Telemetry -->
+  <div class="webrtc-toolbar">
+    <div class="webrtc-toolbar-left">
+      <label for="{{ component_id|default:'webrtcCameraComponent' }}_device" class="webrtc-device-label">Camera</label>
+      <select
+        id="{{ component_id|default:'webrtcCameraComponent' }}_device"
+        class="select-input webrtc-device-select"
+        data-role="camera-select"
+        aria-label="Choose camera"
+        disabled
+      >
+        <option value="">Default Camera</option>
+      </select>
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        data-role="mirror-btn"
+        aria-pressed="true"
+      >Mirror: On</button>
+    </div>
+    <div class="meta-line tabular webrtc-stream-meta" data-role="stream-meta">
+      Camera off
+    </div>
+  </div>
+
+  <!-- Live Camera Viewfinder with Centered Hand Guide -->
+  <div class="camera-stage-box webrtc-stage-box" data-role="stage-box">
+    <video
+      class="webrtc-video is-mirrored"
+      data-role="video"
+      autoplay
+      playsinline
+      muted
+      style="display: none;"
+    ></video>
+    <canvas
+      width="256"
+      height="256"
+      data-role="canvas"
+      style="display: none;"
+      aria-hidden="true"
+    ></canvas>
+
+    <!-- Scrim Readout & Centered Hand Guide Box (visible while camera is active) -->
+    <div class="webrtc-top-scrim" data-role="top-scrim" style="display: none;">
+      <span class="webrtc-scrim-state" data-role="scrim-state">Place your hand inside the box</span>
+      <span class="webrtc-scrim-metric tabular" data-role="scrim-metric"></span>
+    </div>
+
+    <div class="webrtc-guide-overlay is-idle" data-role="guide-overlay" style="display: none;" aria-hidden="true">
+      <span class="guide-corner tl"></span>
+      <span class="guide-corner tr"></span>
+      <span class="guide-corner bl"></span>
+      <span class="guide-corner br"></span>
+      <span class="webrtc-guide-hint" data-role="guide-hint">Center hand here</span>
+    </div>
+
+    <!-- Zero-State Placeholder before camera permission -->
+    <div class="camera-placeholder" data-role="placeholder">
+      <h3 style="color: #ffffff; font-size: 1.2rem; margin: 0 0 8px; font-family: var(--font-display);">
+        {% if target_label %}
+          Practice "{{ target_label }}" Live
+        {% else %}
+          Practice Hand Signs with Your Camera
+        {% endif %}
+      </h3>
+      <p style="color: #cbd5e1; font-size: 0.9rem; margin: 0 0 18px;">
+        Turn on your camera to get instant feedback on your hand posture. Your video stays private on your device and is never recorded.
+      </p>
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary" data-role="start-btn" data-testid="webrtc-start-btn">Start Camera</button>
+        {% if show_bench_fallback %}
+        <button type="button" class="btn btn-secondary" data-role="bench-fallback-btn">Try Practice Samples</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Recovery Alert -->
+  <div class="alert-banner alert-error" data-role="error-box" role="alert" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
+
+  <!-- Hold-to-Complete Stability Meter -->
+  <div class="webrtc-hold-meter" data-role="hold-meter" data-testid="webrtc-hold-meter">
+    <div class="webrtc-hold-header">
+      <span class="webrtc-hold-label" data-role="hold-status-text">
+        {% if target_label %}
+          Hold <strong>{{ target_label }}</strong> steady for a moment to complete this sign
+        {% else %}
+          Choose a sign above to track your hold progress
+        {% endif %}
+      </span>
+      <span class="tabular webrtc-hold-counter" data-role="hold-counter">0 / 3</span>
+    </div>
+    <div
+      class="webrtc-hold-track"
+      role="progressbar"
+      aria-label="Sign hold progress"
+      aria-valuemin="0"
+      aria-valuemax="3"
+      aria-valuenow="0"
+      data-role="hold-progressbar"
+    >
+      <div class="webrtc-hold-fill" data-role="hold-bar-fill"></div>
+    </div>
+    <div
+      class="webrtc-hold-complete-msg"
+      data-role="hold-complete-msg"
+      data-testid="hold-complete-banner"
+      style="display: none;"
+    ></div>
+  </div>
+
+  <!-- Primary Camera Controls -->
+  <div class="player-controls webrtc-actions-bar">
+    <div class="control-group">
+      <button type="button" class="btn btn-primary btn-sm" data-role="capture-btn" disabled>Check Sign Now</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-role="stream-btn" aria-pressed="false" disabled>Auto-Check: Off</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-role="stop-btn" disabled>Turn Off Camera</button>
+    </div>
+    <span class="meta-line">Private camera practice · Video is never recorded</span>
+  </div>
+</div>

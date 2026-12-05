@@ -1,0 +1,10 @@
+{
+  "name": "MudraLab ISL Academy",
+  "description": "Indian Sign Language education platform featuring interactive multi-frame video tutorials and real-time TensorFlow deep learning hand sign recognition powered by Python and Django.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

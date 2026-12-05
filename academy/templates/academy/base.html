@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}MudraLab — Learn Indian Sign Language{% endblock %}</title>
+  <meta name="description" content="Learn Indian Sign Language with step-by-step video lessons, real hand sign photos, live camera practice, quizzes, and community leaderboards." />
+  <meta property="og:title" content="MudraLab — Learn Indian Sign Language" />
+  <meta property="og:description" content="Interactive Indian Sign Language lessons, live camera practice, quizzes, and community leaderboards." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'academy/css/main.css' %}" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'home' %}" class="brand-mark">MudraLab</a>
+
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="{% url 'dashboard' %}" class="nav-link {% if active_nav == 'dashboard' %}is-active{% endif %}">Dashboard</a>
+        <a href="{% url 'lesson_list' %}" class="nav-link {% if active_nav == 'lessons' %}is-active{% endif %}">Lessons</a>
+        <a href="{% url 'sign_explorer' %}" class="nav-link {% if active_nav == 'signs' %}is-active{% endif %}">Sign Explorer</a>
+        <a href="{% url 'recognizer' %}" class="nav-link {% if active_nav == 'recognize' %}is-active{% endif %}">Live Practice</a>
+        <a href="{% url 'quiz' %}" class="nav-link {% if active_nav == 'quiz' %}is-active{% endif %}">Quiz</a>
+        <a href="{% url 'leaderboard' %}" class="nav-link {% if active_nav == 'leaderboard' %}is-active{% endif %}">Leaderboard</a>
+      </nav>
+
+      <div class="header-action">
+        {% if request.user.is_authenticated and nav_learner %}
+          <a href="{% url 'account' %}" class="btn btn-secondary btn-sm nav-user-btn">{{ nav_learner.display_name }}</a>
+        {% else %}
+          <a href="{% url 'account' %}" class="btn btn-primary">Sign In</a>
+        {% endif %}
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobileMenuToggle"
+          aria-expanded="false"
+          aria-controls="mobileNavDrawer"
+          aria-label="Toggle navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'lesson_list' %}">Lessons</a>
+      <a href="{% url 'sign_explorer' %}">Sign Explorer (1–9, A–Z)</a>
+      <a href="{% url 'recognizer' %}">Live Practice</a>
+      <a href="{% url 'quiz' %}">Practice Quiz</a>
+      <a href="{% url 'leaderboard' %}">Leaderboard</a>
+      <a href="{% url 'account' %}">{% if request.user.is_authenticated %}Account{% else %}Sign In{% endif %}</a>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>MudraLab · Indian Sign Language Learning Academy</div>
+      <div class="footer-links">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'lesson_list' %}">Lessons</a>
+        <a href="{% url 'sign_explorer' %}">Sign Explorer</a>
+        <a href="{% url 'recognizer' %}">Live Practice</a>
+        <a href="{% url 'quiz' %}">Quiz</a>
+        <a href="{% url 'leaderboard' %}">Leaderboard</a>
+        <a href="{% url 'account' %}">Account</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("mobileMenuToggle");
+      var drawer = document.getElementById("mobileNavDrawer");
+      if (btn && drawer) {
+        btn.addEventListener("click", function () {
+          var open = drawer.classList.toggle("is-open");
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+      }
+    })();
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
